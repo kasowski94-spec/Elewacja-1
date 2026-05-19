@@ -1,0 +1,2925 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#e8541a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ElewacjaPro">
+<meta name="application-name" content="ElewacjaPro">
+<meta name="description" content="Profesjonalny kalkulator materiałów elewacyjnych ETICS">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-152.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<title>ElewacjaPro — Kalkulator ETICS</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="library.js"></script>
+<style>
+:root{
+  --bg:#0b0d14;--sur:#13151f;--card:#1c1f2e;--card2:#232638;
+  --acc:#e8541a;--acc2:#f5a623;--acc3:#3ecf8e;
+  --txt:#eef0f6;--mut:#6b7491;--brd:#252840;
+  --red:#f06a6a;--grn:#3ecf8e;--blu:#5b9cf6;--pur:#a78bfa;
+  --r:10px;--r2:14px;--r3:20px;
+  --font-head:'Syne',sans-serif;--font-body:'Inter',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--txt);font-family:var(--font-body);min-height:100vh;font-size:14px;overflow-x:hidden;}
+input,select,button,textarea{font-family:var(--font-body);}
+button{cursor:pointer;}
+
+/* TOPBAR */
+#topbar{position:sticky;top:0;z-index:200;background:rgba(11,13,20,.94);backdrop-filter:blur(16px);border-bottom:1px solid var(--brd);padding:0 12px;}
+#topbar-main{display:flex;align-items:center;gap:9px;padding:10px 0 6px;}
+#topbar-logo{font-family:var(--font-head);font-size:1.02rem;font-weight:800;background:linear-gradient(135deg,var(--acc),var(--acc2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;white-space:nowrap;}
+#project-select-wrap{flex:1;min-width:0;display:flex;align-items:center;gap:5px;}
+#project-select{background:var(--card);border:1px solid var(--brd);border-radius:7px;color:var(--txt);font-size:.76rem;font-weight:500;padding:6px 7px;outline:none;width:100%;min-width:0;}
+#btn-new-proj{background:var(--acc);color:#fff;border:none;border-radius:7px;padding:6px 9px;font-size:.72rem;font-weight:600;white-space:nowrap;}
+#live-bar{display:flex;align-items:center;gap:7px;padding:6px 0 9px;border-top:1px solid var(--brd);overflow-x:auto;}
+#live-bar::-webkit-scrollbar{display:none;}
+.lb-chip{display:flex;align-items:center;gap:5px;background:var(--card2);border:1px solid var(--brd);border-radius:20px;padding:4px 9px;font-size:.7rem;white-space:nowrap;flex-shrink:0;}
+.lb-chip .dot{width:6px;height:6px;border-radius:50%;background:var(--mut);}
+.lb-chip.active .dot{background:var(--acc);}
+.lb-chip .lbl{color:var(--mut);font-size:.62rem;}
+.lb-chip .val{font-weight:700;font-size:.76rem;}
+.lb-chip .val.green{color:var(--grn);}
+.lb-chip .val.orange{color:var(--acc2);}
+#chip-total{background:linear-gradient(135deg,rgba(232,84,26,.15),rgba(245,166,35,.1));border-color:var(--acc);padding:4px 13px;}
+#chip-total .val{font-size:.86rem;color:var(--acc2);}
+
+/* TABS */
+#tabs-bar{display:flex;background:var(--sur);border-bottom:1px solid var(--brd);overflow-x:auto;padding:0 8px;position:sticky;top:var(--topbar-h,93px);z-index:100;}
+#tabs-bar::-webkit-scrollbar{display:none;}
+.tb{background:none;border:none;color:var(--mut);font-size:.71rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase;padding:10px 12px;border-bottom:2px solid transparent;white-space:nowrap;transition:color .2s,border-color .2s;}
+.tb.active{color:var(--acc);border-bottom-color:var(--acc);}
+
+/* LAYOUT */
+.wrap{max-width:960px;margin:0 auto;padding:16px 12px 90px;}
+.section{margin-bottom:20px;}
+.sec-head{font-family:var(--font-head);font-size:.88rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--mut);margin-bottom:10px;display:flex;align-items:center;gap:8px;}
+.sec-head::before{content:'';display:block;width:3px;height:15px;background:var(--acc);border-radius:2px;}
+.card{background:var(--card);border:1px solid var(--brd);border-radius:var(--r2);padding:14px 15px;margin-bottom:10px;}
+.card-title{font-size:.64rem;text-transform:uppercase;letter-spacing:.1em;color:var(--acc);font-weight:700;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;}
+.fg{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:9px;}
+.fg2{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));}
+.ig{display:flex;flex-direction:column;gap:3px;}
+.ig label{font-size:.62rem;text-transform:uppercase;letter-spacing:.07em;color:var(--mut);font-weight:600;}
+.ig input,.ig select,.ig textarea{background:var(--card2);border:1px solid var(--brd);border-radius:7px;color:var(--txt);font-size:.87rem;font-weight:500;padding:8px 10px;outline:none;transition:border-color .2s;width:100%;}
+.ig input:focus,.ig select:focus,.ig textarea:focus{border-color:var(--acc);}
+.ig .hint{font-size:.59rem;color:var(--mut);}
+.ig .hint.w{color:var(--acc2);}
+
+/* CHK */
+.chk-row{display:flex;align-items:flex-start;gap:10px;padding:9px 11px;border-radius:var(--r);background:var(--card2);border:1px solid var(--brd);margin-bottom:7px;transition:border-color .2s;}
+.chk-row.active{border-color:var(--acc);background:rgba(232,84,26,.06);}
+.chk-row input[type=checkbox]{width:18px;height:18px;accent-color:var(--acc);flex-shrink:0;margin-top:1px;}
+.chk-body{flex:1;min-width:0;}
+.chk-title{font-size:.81rem;font-weight:600;}
+.chk-desc{font-size:.66rem;color:var(--mut);margin-top:2px;}
+.chk-cost{font-size:.78rem;font-weight:700;color:var(--grn);white-space:nowrap;}
+.chk-extra{margin-top:8px;display:none;}
+.chk-row.active .chk-extra{display:block;}
+
+/* VARIANTS */
+.vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:10px;margin-bottom:22px;}
+.vc{background:var(--card);border:1px solid var(--brd);border-radius:var(--r2);padding:13px;position:relative;overflow:hidden;cursor:pointer;transition:border-color .2s,transform .15s;}
+.vc:hover{transform:translateY(-1px);}
+.vc.sel{border-color:var(--acc);background:rgba(232,84,26,.06);}
+.vc.rec::after{content:'★ POLECANY';position:absolute;top:8px;right:8px;background:var(--acc);color:#fff;font-size:.54rem;font-weight:700;padding:3px 6px;border-radius:20px;}
+.vt{font-family:var(--font-head);font-size:2.3rem;line-height:1;color:var(--acc);font-weight:800;}
+.vt small{font-size:.9rem;color:var(--mut);font-weight:400;}
+.vn{font-size:.61rem;color:var(--mut);margin-bottom:9px;text-transform:uppercase;}
+.vr{display:flex;justify-content:space-between;align-items:center;padding:4px 0;border-bottom:1px solid var(--brd);}
+.vr:last-child{border-bottom:none;}
+.vrl{font-size:.67rem;color:var(--mut);}
+.vrv{font-size:.76rem;font-weight:600;}
+.vrv.hl{color:var(--acc2);}
+.vrv.g{color:var(--grn);}
+.ubar{margin-top:9px;}
+.ubl{display:flex;justify-content:space-between;font-size:.61rem;color:var(--mut);margin-bottom:3px;}
+.ubt{height:4px;background:var(--brd);border-radius:10px;overflow:hidden;}
+.ubf{height:100%;border-radius:10px;}
+.vc-sel-badge{position:absolute;top:8px;left:8px;background:var(--acc);color:#fff;border-radius:20px;font-size:.54rem;font-weight:700;padding:2px 6px;display:none;}
+.vc.sel .vc-sel-badge{display:block;}
+
+/* TABLES */
+.tw{overflow-x:auto;}
+table.t{width:100%;border-collapse:collapse;font-size:.77rem;margin-bottom:18px;}
+table.t thead tr{background:var(--card2);}
+table.t th{padding:8px 9px;text-align:left;font-size:.59rem;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);border-bottom:2px solid var(--brd);font-weight:600;}
+table.t td{padding:7px 9px;border-bottom:1px solid var(--brd);vertical-align:middle;}
+table.t tr.rr td{background:rgba(232,84,26,.04);}
+.badge{display:inline-block;padding:2px 6px;border-radius:20px;font-size:.57rem;font-weight:700;}
+.b-acc{background:rgba(232,84,26,.2);color:var(--acc);}
+.b-mut{background:rgba(107,116,145,.12);color:var(--mut);}
+.b-grn{background:rgba(62,207,142,.18);color:var(--grn);}
+.b-red{background:rgba(240,106,106,.18);color:var(--red);}
+
+/* BUTTONS */
+.btn-row{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px;}
+.btn{background:var(--card2);border:1px solid var(--brd);border-radius:8px;color:var(--txt);font-size:.75rem;font-weight:600;padding:8px 12px;display:flex;align-items:center;gap:5px;transition:all .2s;white-space:nowrap;}
+.btn:hover{border-color:var(--acc);color:var(--acc);}
+.btn.pri{background:var(--acc);color:#fff;border-color:var(--acc);}
+.btn.pri:hover{background:#c8441a;}
+.btn.grn{background:var(--grn);color:#0b0d14;border-color:var(--grn);}
+.btn.sm{padding:5px 9px;font-size:.68rem;}
+.btn:disabled{opacity:.35;cursor:not-allowed;}
+
+/* COST BOX */
+.cost-box{background:linear-gradient(135deg,rgba(232,84,26,.12),rgba(245,166,35,.07));border:1px solid var(--acc);border-radius:var(--r2);padding:18px;margin-bottom:18px;}
+.cost-main{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start;}
+.cost-total{font-family:var(--font-head);font-size:2.1rem;color:var(--acc2);font-weight:800;line-height:1;}
+.cost-sub{font-size:.67rem;color:var(--mut);}
+.cost-lines{flex:1;min-width:180px;}
+.cl{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--brd);font-size:.75rem;}
+.cl:last-child{border-bottom:none;font-weight:700;color:var(--acc2);font-size:.83rem;}
+
+/* MATERIALS */
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(172px,1fr));gap:8px;margin-top:10px;}
+.mi{background:var(--card2);border-radius:var(--r);padding:11px 12px;border:1px solid var(--brd);}
+.mi h4{font-size:.75rem;font-weight:600;margin-bottom:2px;}
+.mi p{font-size:.64rem;color:var(--mut);line-height:1.4;}
+.mq{font-family:var(--font-head);font-size:1.12rem;color:var(--acc2);font-weight:700;margin-top:4px;}
+.mc{font-size:.64rem;color:var(--grn);margin-top:1px;}
+
+/* PRICE COMPARE */
+.pc-summary{background:linear-gradient(135deg,rgba(62,207,142,.1),rgba(91,156,246,.06));border:1px solid var(--grn);border-radius:var(--r2);padding:15px;margin-bottom:14px;}
+.pc-sum-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;}
+.pc-sum-item .l{font-size:.62rem;color:var(--mut);text-transform:uppercase;}
+.pc-sum-item .v{font-family:var(--font-head);font-size:1.25rem;font-weight:800;margin-top:2px;}
+.pc-item{background:var(--card);border:1px solid var(--brd);border-radius:var(--r2);padding:12px;margin-bottom:8px;}
+.pc-name{font-size:.79rem;font-weight:600;margin-bottom:8px;display:flex;justify-content:space-between;gap:8px;align-items:flex-start;}
+.pc-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;}
+.pc-cell{background:var(--card2);border:1px solid var(--brd);border-radius:8px;padding:7px 8px;text-align:center;}
+.pc-cell.best{border-color:var(--grn);background:rgba(62,207,142,.08);}
+.pc-cell.unavail{opacity:.5;}
+.pc-cell .src{font-size:.6rem;color:var(--mut);margin-bottom:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.pc-cell .price{font-size:.92rem;font-weight:700;}
+.pc-cell .price.best{color:var(--grn);}
+.pc-cell .total{font-size:.62rem;color:var(--mut);margin-top:2px;}
+
+/* RUSZ */
+.rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:8px;margin-top:12px;}
+.rst{padding:9px 11px;background:var(--card2);border-radius:var(--r);border:1px solid var(--brd);}
+.rst .lbl{font-size:.59rem;color:var(--mut);text-transform:uppercase;}
+.rst .val{font-family:var(--font-head);font-size:1.15rem;color:var(--blu);margin-top:2px;font-weight:700;}
+
+/* NOTE */
+.note{background:rgba(232,84,26,.06);border-left:3px solid var(--acc);border-radius:0 8px 8px 0;padding:9px 11px;font-size:.71rem;color:var(--mut);line-height:1.6;margin-bottom:8px;}
+.note strong{color:var(--txt);}
+
+/* WYCENA SECTIONS */
+.wys-head{display:flex;align-items:center;justify-content:space-between;background:var(--card2);border:1px solid var(--brd);border-radius:var(--r) var(--r) 0 0;padding:10px 14px;margin-top:14px;}
+.wys-head:first-child{margin-top:0;}
+.wys-label{display:flex;align-items:center;gap:8px;font-family:var(--font-head);font-size:.88rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;}
+.wys-label .icon{width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.95rem;flex-shrink:0;}
+.wys-subtotal{font-family:var(--font-head);font-size:1rem;font-weight:800;color:var(--acc2);}
+.wys-body{background:var(--card);border:1px solid var(--brd);border-top:none;border-radius:0 0 var(--r) var(--r);margin-bottom:6px;}
+.wr{display:flex;align-items:center;gap:6px;padding:7px 12px;border-bottom:1px solid var(--brd);flex-wrap:nowrap;}
+.wr:last-child{border-bottom:none;}
+.wr-lp{font-size:.6rem;color:var(--mut);width:18px;flex-shrink:0;text-align:right;}
+.wr-name{flex:1;font-size:.76rem;min-width:80px;}
+.wr-name a{color:var(--blu);text-decoration:none;font-size:.65rem;margin-left:4px;opacity:.8;}
+.wr-name a:hover{opacity:1;text-decoration:underline;}
+.wr-name .shop-tag{font-size:.58rem;background:rgba(91,156,246,.15);color:var(--blu);border-radius:10px;padding:1px 5px;margin-left:4px;}
+.wr-qty{width:58px;flex-shrink:0;}
+.wr-price{width:64px;flex-shrink:0;}
+.wr-src{width:100px;flex-shrink:0;}
+.wr-total{width:72px;text-align:right;font-size:.75rem;font-weight:700;color:var(--acc2);flex-shrink:0;}
+.wr input,.wr select{background:var(--card2);border:1px solid var(--brd);border-radius:5px;color:var(--txt);font-size:.75rem;padding:4px 6px;outline:none;width:100%;}
+.wr input:focus,.wr select:focus{border-color:var(--acc);}
+.wr-unit{font-size:.58rem;color:var(--mut);white-space:nowrap;}
+.sec-disabled{opacity:.45;pointer-events:none;}
+.toggle-rusz{display:flex;align-items:center;gap:8px;padding:9px 14px;background:var(--card2);border:1px solid var(--brd);border-radius:var(--r);margin-bottom:10px;}
+.toggle-rusz label{font-size:.8rem;font-weight:600;cursor:pointer;flex:1;}
+.toggle-rusz input{width:18px;height:18px;accent-color:var(--acc);}
+/* mat link card */
+.mat-link-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:8px;margin-top:10px;}
+.mat-link-item{background:var(--card2);border:1px solid var(--brd);border-radius:var(--r);padding:11px 12px;position:relative;}
+.mat-link-item h4{font-size:.75rem;font-weight:600;margin-bottom:2px;}
+.mat-link-item p{font-size:.63rem;color:var(--mut);line-height:1.4;margin-bottom:4px;}
+.mat-link-qty{font-family:var(--font-head);font-size:1.1rem;color:var(--acc2);font-weight:700;}
+.mat-link-cost{font-size:.63rem;color:var(--grn);margin-top:2px;}
+.mat-link-links{display:flex;gap:5px;margin-top:6px;flex-wrap:wrap;}
+.mat-link-links a{font-size:.6rem;padding:2px 7px;border-radius:10px;text-decoration:none;font-weight:600;border:1px solid;}
+.mat-link-links a.mega{background:rgba(62,207,142,.1);color:var(--grn);border-color:var(--grn);}
+.mat-link-links a.styro{background:rgba(91,156,246,.1);color:var(--blu);border-color:var(--blu);}
+.mat-link-links a.cast{background:rgba(167,139,250,.1);color:var(--pur);border-color:var(--pur);}
+@media(max-width:480px){.wr{flex-wrap:wrap;}.wr-src{width:80px;}.wr-total{width:60px;}}
+
+/* SPIN / AI */
+.spin{display:inline-block;width:13px;height:13px;border:2px solid var(--brd);border-top-color:var(--acc);border-radius:50%;animation:sp .7s linear infinite;vertical-align:middle;margin-left:5px;}
+@keyframes sp{to{transform:rotate(360deg);}}
+.ai-st{font-size:.69rem;padding:7px 10px;background:var(--card2);border:1px solid var(--brd);border-radius:7px;margin-bottom:8px;}
+.ai-st.ok{border-color:var(--grn);color:var(--grn);}
+.ai-st.err{border-color:var(--red);color:var(--red);}
+
+/* WYCENA */
+#wycena-editor{background:var(--card2);border:1px solid var(--brd);border-radius:var(--r2);padding:16px;margin-bottom:12px;}
+.we-section{margin-bottom:14px;}
+.we-title{font-size:.71rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--acc);margin-bottom:8px;}
+.we-row{display:flex;align-items:center;gap:6px;padding:6px 0;border-bottom:1px solid var(--brd);flex-wrap:wrap;}
+.we-row:last-child{border-bottom:none;}
+.we-label{flex:1;font-size:.74rem;min-width:120px;}
+.we-qty,.we-price{width:62px;}
+.we-src{width:110px;}
+.we-total{width:78px;text-align:right;font-size:.74rem;font-weight:700;color:var(--acc2);}
+.we-row input,.we-row select{background:var(--card);border:1px solid var(--brd);border-radius:5px;color:var(--txt);font-size:.76rem;padding:4px 6px;outline:none;width:100%;}
+.we-row input:focus,.we-row select:focus{border-color:var(--acc);}
+
+/* SUB-ROWS (parapets, sources, custom items) */
+.sub-row{background:var(--card2);border:1px solid var(--brd);border-radius:var(--r);padding:11px;margin-bottom:8px;position:relative;}
+.sub-del{position:absolute;top:7px;right:7px;background:none;border:none;color:var(--mut);font-size:1rem;padding:2px 6px;border-radius:5px;}
+.sub-del:hover{color:var(--red);}
+.sub-title{font-size:.73rem;font-weight:600;color:var(--acc2);margin-bottom:8px;}
+
+/* SOURCE PILLS */
+.src-pill{background:var(--card2);border:1px solid var(--brd);border-radius:var(--r);padding:9px 11px;margin-bottom:7px;display:flex;align-items:center;gap:8px;}
+.src-pill input{flex:1;background:var(--card);border:1px solid var(--brd);border-radius:6px;color:var(--txt);font-size:.78rem;padding:6px 8px;outline:none;}
+.src-pill input:focus{border-color:var(--acc);}
+.src-badge{font-size:.6rem;font-weight:700;padding:2px 7px;border-radius:20px;white-space:nowrap;}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:500;display:flex;align-items:flex-end;justify-content:center;padding:16px;}
+.modal-overlay.hidden{display:none;}
+.modal{background:var(--sur);border:1px solid var(--brd);border-radius:var(--r3) var(--r3) 0 0;padding:18px;width:100%;max-width:480px;max-height:82vh;overflow-y:auto;}
+.modal h3{font-family:var(--font-head);font-size:1.05rem;margin-bottom:12px;color:var(--acc);}
+.modal-close{float:right;background:none;border:none;color:var(--mut);font-size:1.3rem;}
+
+.tab-panel{display:none;}.tab-panel.active{display:block;}
+::-webkit-scrollbar{width:4px;height:4px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--brd);border-radius:4px;}
+
+@media(max-width:480px){
+  .vgrid{grid-template-columns:1fr 1fr;}
+  .fg{grid-template-columns:1fr 1fr;}
+  .mgrid{grid-template-columns:1fr 1fr;}
+  .cost-total{font-size:1.75rem;}
+  .pc-grid{grid-template-columns:1fr;}
+}
+@media(max-width:360px){.vgrid,.fg{grid-template-columns:1fr;}}
+/* ─── WALIDACJA PÓL ──────────────────────────────────── */
+.input-error{border-color:var(--red)!important;background:rgba(240,106,106,.08)!important;}
+#validation-banner{position:fixed;left:12px;right:12px;bottom:calc(72px + var(--safe-bot));z-index:350;background:rgba(240,106,106,.95);color:#fff;border-radius:10px;padding:9px 13px;font-size:.74rem;font-weight:600;box-shadow:0 4px 20px rgba(0,0,0,.4);display:none;align-items:center;gap:8px;}
+#validation-banner.show{display:flex;}
+
+@media print{#topbar,#tabs-bar,.btn-row,.modal-overlay{display:none!important;}.tab-panel{display:block!important;}body{background:#fff;color:#111;}}
+
+/* ─── BIBLIOTEKA ─────────────────────────────────────── */
+.lib-mode-btn.active{background:var(--acc);color:#fff;border-color:var(--acc);}
+.lib-cat{background:var(--card2);border:1px solid var(--brd);border-radius:20px;color:var(--mut);font-size:.66rem;font-weight:600;padding:5px 11px;white-space:nowrap;transition:all .15s;}
+.lib-cat.active{background:rgba(232,84,26,.15);border-color:var(--acc);color:var(--acc);}
+.lib-item{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--brd);border-radius:10px;padding:9px 11px;margin-bottom:6px;transition:border-color .15s;}
+.lib-item:active{border-color:var(--acc);}
+.lib-fav{background:none;border:none;font-size:1.15rem;padding:2px 4px;flex-shrink:0;line-height:1;color:var(--mut);}
+.lib-fav.on{color:var(--acc2);}
+.lib-item-body{flex:1;min-width:0;cursor:pointer;}
+.lib-item-name{font-size:.79rem;font-weight:600;line-height:1.3;}
+.lib-item-meta{font-size:.62rem;color:var(--mut);margin-top:1px;}
+.lib-item-price{text-align:right;flex-shrink:0;}
+.lib-price-avg{font-size:.84rem;font-weight:700;color:var(--acc2);}
+.lib-price-range{font-size:.58rem;color:var(--mut);}
+.lib-add{background:var(--acc);color:#fff;border:none;border-radius:8px;width:32px;height:32px;font-size:1.2rem;font-weight:700;flex-shrink:0;line-height:1;display:flex;align-items:center;justify-content:center;}
+.lib-add:active{background:#c8441a;}
+
+/* ─── SUBSEKCJE MATERIAŁÓW (zakładki) ────────────────── */
+.subsec-tabs{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px;}
+.subsec-tab{background:var(--card2);border:1px solid var(--brd);border-radius:8px;color:var(--mut);font-size:.68rem;font-weight:600;padding:7px 11px;white-space:nowrap;transition:all .15s;}
+.subsec-tab.active{background:rgba(232,84,26,.13);border-color:var(--acc);color:var(--acc);}
+.subsec-panel{display:none;}
+.subsec-panel.active{display:block;}
+
+/* ─── TYPOGRAFIA — poprawki ──────────────────────────── */
+body{font-feature-settings:"tnum" 1,"kern" 1;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;letter-spacing:-.003em;}
+.sec-head{letter-spacing:.04em;}
+.vt{letter-spacing:-.03em;}
+.cost-total{letter-spacing:-.02em;}
+input,select{letter-spacing:-.002em;}
+.lib-item-name,.chk-title,.mi h4{letter-spacing:-.005em;}
+h3{letter-spacing:-.01em;}
+
+/* ─── PWA MOBILE ENHANCEMENTS ─────────────────────── */
+:root{--safe-top:env(safe-area-inset-top,0px);--safe-bot:env(safe-area-inset-bottom,0px);--safe-l:env(safe-area-inset-left,0px);--safe-r:env(safe-area-inset-right,0px);}
+body{padding-bottom:calc(80px + var(--safe-bot));padding-left:var(--safe-l);padding-right:var(--safe-r);}
+#topbar{padding-top:calc(10px + var(--safe-top));padding-left:calc(12px + var(--safe-l));padding-right:calc(12px + var(--safe-r));}
+/* Install banner */
+#install-banner{position:fixed;bottom:0;left:0;right:0;z-index:300;background:linear-gradient(135deg,rgba(18,21,31,.97),rgba(28,31,46,.97));backdrop-filter:blur(20px);border-top:1px solid var(--acc);padding:12px 16px calc(12px + var(--safe-bot));display:flex;align-items:center;gap:12px;transform:translateY(100%);transition:transform .35s cubic-bezier(.34,1.56,.64,1);}
+#install-banner.show{transform:translateY(0);}
+#install-banner img{width:44px;height:44px;border-radius:10px;flex-shrink:0;}
+#install-banner .ib-text{flex:1;min-width:0;}
+#install-banner .ib-title{font-family:var(--font-head);font-size:.9rem;font-weight:700;color:var(--txt);}
+#install-banner .ib-sub{font-size:.69rem;color:var(--mut);margin-top:1px;}
+#ib-install{background:var(--acc);color:#fff;border:none;border-radius:9px;padding:9px 16px;font-size:.8rem;font-weight:700;white-space:nowrap;}
+#ib-dismiss{background:none;border:none;color:var(--mut);font-size:1.2rem;padding:4px 8px;}
+/* Update banner */
+#update-banner{position:fixed;top:0;left:0;right:0;z-index:400;background:var(--grn);color:#0b0d14;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;font-size:.8rem;font-weight:600;transform:translateY(-100%);transition:transform .3s;z-index:500;}
+#update-banner.show{transform:translateY(0);}
+/* Offline indicator */
+#offline-chip{position:fixed;top:6px;right:12px;z-index:450;background:var(--red);color:#fff;font-size:.65rem;font-weight:700;padding:3px 9px;border-radius:20px;display:none;letter-spacing:.05em;}
+body.offline #offline-chip{display:block;}
+/* Bottom nav bar for mobile */
+#bottom-nav{display:none;position:fixed;bottom:0;left:0;right:0;z-index:150;background:rgba(13,15,21,.96);backdrop-filter:blur(16px);border-top:1px solid var(--brd);padding:6px 0 calc(6px + var(--safe-bot));display:flex;}
+.bn-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 2px;background:none;border:none;color:var(--mut);font-size:.56rem;font-weight:600;text-transform:uppercase;letter-spacing:.04em;cursor:pointer;transition:color .2s;}
+.bn-item .bn-icon{font-size:1.2rem;line-height:1;}
+.bn-item.active{color:var(--acc);}
+/* Swipe hint */
+.swipe-hint{position:absolute;bottom:4px;left:50%;transform:translateX(-50%);width:32px;height:3px;background:var(--mut);border-radius:3px;opacity:.4;}
+/* Touch feedback */
+.vc,.btn,.tb,.chk-row,.bn-item{-webkit-tap-highlight-color:transparent;}
+.vc:active{transform:scale(.97);}
+.btn:active{opacity:.75;}
+/* Haptic placeholder (visual feedback) */
+@media(hover:none){.btn:active{transform:scale(.95);}}
+/* Larger touch targets on mobile */
+@media(max-width:600px){
+  .btn{min-height:44px;padding:10px 14px;}
+  .ig input,.ig select{min-height:44px;padding:10px 12px;font-size:1rem;}
+  .tb{padding:12px 11px;min-height:44px;}
+  #bottom-nav{display:flex;}
+  #tabs-bar{display:none;}
+  body{padding-bottom:calc(68px + var(--safe-bot));}
+  .wrap{padding:12px 10px calc(80px + var(--safe-bot));}
+  .vgrid{grid-template-columns:1fr 1fr;gap:9px;}
+  .fg{grid-template-columns:1fr 1fr;gap:8px;}
+  .mgrid{grid-template-columns:1fr 1fr;gap:7px;}
+  .wr{flex-wrap:wrap;}
+  .wr-src{width:90px;}
+  .wr-total{width:70px;}
+}
+@media(max-width:380px){
+  .vgrid,.fg,.mgrid{grid-template-columns:1fr;}
+}
+/* Smooth scroll on iOS */
+.wrap{-webkit-overflow-scrolling:touch;}
+/* Prevent text selection on double-tap */
+.tb,.btn,.bn-item,.vt{-webkit-user-select:none;user-select:none;}
+/* iOS input zoom fix */
+@supports(-webkit-touch-callout:none){
+  .ig input,.ig select,.ig textarea{font-size:16px !important;}
+}
+/* Pull-to-refresh indicator */
+#ptr-indicator{position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:600;background:var(--acc);color:#fff;font-size:.72rem;font-weight:700;padding:6px 16px;border-radius:0 0 20px 20px;transform:translateX(-50%) translateY(-100%);transition:transform .3s;}
+#ptr-indicator.show{transform:translateX(-50%) translateY(0);}
+
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div id="topbar">
+  <div id="topbar-main">
+    <div id="topbar-logo">ElewacjaPro</div>
+    <div id="project-select-wrap">
+      <select id="project-select" onchange="loadProject(this.value)"></select>
+      <button id="btn-new-proj" onclick="newProjectModal()">+ Nowy</button>
+    </div>
+  </div>
+  <div id="live-bar">
+    <div class="lb-chip active" id="chip-total"><div class="dot"></div><div><div class="lbl">ŁĄCZNIE PROJEKT</div><div class="val orange" id="chip-total-val">0 zł</div></div></div>
+    <div class="lb-chip"><div class="dot"></div><div><div class="lbl">Styropian</div><div class="val" id="chip-eps-val">—</div></div></div>
+    <div class="lb-chip"><div class="dot"></div><div><div class="lbl">Materiały</div><div class="val" id="chip-mat-val">—</div></div></div>
+    <div class="lb-chip"><div class="dot"></div><div><div class="lbl">Robocizna</div><div class="val" id="chip-labor-val">—</div></div></div>
+    <div class="lb-chip"><div class="dot"></div><div><div class="lbl">Wariant</div><div class="val green" id="chip-var-val">—</div></div></div>
+    <div class="lb-chip"><div class="dot"></div><div><div class="lbl">Hurtownia</div><div class="val green" id="chip-shop-val">—</div></div></div>
+  </div>
+</div>
+
+<!-- TABS -->
+<div id="tabs-bar">
+  <button class="tb active" onclick="swTab('ustawienia')">⚙ Dane</button>
+  <button class="tb" onclick="swTab('warianty')">📦 EPS</button>
+  <button class="tb" onclick="swTab('materialy')">🧱 Materiały</button>
+  <button class="tb" onclick="swTab('biblioteka')">📚 Biblioteka</button>
+  <button class="tb" onclick="swTab('parapety')">🪟 Parapety</button>
+  <button class="tb" onclick="swTab('dodatki')">🔧 Prace</button>
+  <button class="tb" onclick="swTab('lacze')">🔩 Łączniki</button>
+  <button class="tb" onclick="swTab('ceny')">💰 Ceny</button>
+  <button class="tb" onclick="swTab('porownanie')">📊 Porównanie</button>
+  <button class="tb" onclick="swTab('wycena')">📄 Wycena</button>
+  <button class="tb" onclick="swTab('rusztowanie')">🏗 Ruszt.</button>
+</div>
+
+<!-- ════════ USTAWIENIA (PIERWSZA) ════════ -->
+<div class="tab-panel active" id="tab-ustawienia">
+<div class="wrap">
+
+  <div class="card">
+    <div class="card-title">Podstawowe dane projektu</div>
+    <div class="fg">
+      <div class="ig"><label>Powierzchnia elewacji (m²)</label><input type="number" id="area" value="350" min="1" oninput="calc()"></div>
+      <div class="ig"><label>Naddatek na odpady (%)</label><input type="number" id="waste" value="5" min="0" max="30" oninput="calc()"><span class="hint">Złożone fasady: 8–10%</span></div>
+      <div class="ig"><label>Typ styropianu EPS</label>
+        <select id="epsType" onchange="calc()">
+          <option value="0.038">EPS 70 (λ=0,038) — biały</option>
+          <option value="0.033" selected>EPS GOLD/SILVER (λ=0,033) — grafitowy</option>
+          <option value="0.031">EPS NEOPOR (λ=0,031) — premium</option>
+        </select>
+      </div>
+      <div class="ig"><label>Globalna opcja cenowa (dla wyceny)</label>
+        <select id="mainShop" onchange="calc()">
+          <optgroup label="Hurtownie">
+            <option value="styro24.pl">styro24.pl — najtańsza</option>
+            <option value="mega1000.pl">mega1000.pl</option>
+            <option value="Castorama/LM">Castorama / Leroy Merlin</option>
+          </optgroup>
+          <optgroup label="Ceny rynkowe">
+            <option value="srednia" selected>Średnia cena rynkowa</option>
+            <option value="posrednia">Opcja pośrednia (oszczędna)</option>
+          </optgroup>
+          <optgroup label="Własne">
+            <option value="reczne">Ceny ręczne (zakładka Ceny)</option>
+          </optgroup>
+        </select>
+        <span class="hint w">Globalna — pojedyncze pozycje nadpiszesz w Wycenie</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Ściana nośna</div>
+    <div class="fg">
+      <div class="ig"><label>Materiał ściany</label>
+        <select id="wallMat" onchange="updateWallU()">
+          <option value="cegla_pelna">Cegła pełna</option>
+          <option value="pustak_ceram" selected>Pustak ceramiczny</option>
+          <option value="beton_kom">Beton komórkowy</option>
+          <option value="zebet">Żelbet / beton</option>
+          <option value="cegla_silikat">Cegła silikatowa</option>
+          <option value="inne">Inne / własne U₀</option>
+        </select>
+      </div>
+      <div class="ig"><label>Grubość ściany (cm)</label><input type="number" id="wallThick" value="25" min="5" max="120" oninput="updateWallU()"><span class="hint w" id="wallUhint">U₀ ≈ 0,45</span></div>
+      <div class="ig"><label>U₀ ściany (W/m²K)</label><input type="number" id="wallU0" value="0.45" min="0.05" max="3" step="0.01" oninput="calc()"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Podłoże i gruntowanie</div>
+    <div class="fg">
+      <div class="ig"><label>Rodzaj podłoża</label>
+        <select id="groundType" onchange="calc()">
+          <option value="tynk_cem">Tynk cementowo-wapienny</option>
+          <option value="tynk_stary">Stary tynk</option>
+          <option value="beton">Beton / żelbet</option>
+          <option value="pustak_ceram">Pustak ceramiczny (goły)</option>
+          <option value="bet_kom">Beton komórkowy (goły)</option>
+          <option value="farba">Podłoże malowane</option>
+        </select>
+      </div>
+      <div class="ig"><label>Grunt do podłoża</label>
+        <select id="primerSubType" onchange="calc()">
+          <option value="0.15">Drobnocząsteczkowy 0,15 l/m²</option>
+          <option value="0.20">Głębokopenetrujący 0,20 l/m²</option>
+          <option value="0.10">Kontaktowy 0,10 l/m²</option>
+          <option value="0.25">Wzmacniający 0,25 l/m²</option>
+          <option value="0">Brak</option>
+        </select>
+      </div>
+      <div class="ig"><label>Masa sczepna (szczepny)</label>
+        <select id="bondType" onchange="calc()">
+          <option value="0">Brak</option>
+          <option value="0.30">Betonikol 0,30 kg/m²</option>
+          <option value="0.50">Zaprawa cementowa 0,50 kg/m²</option>
+          <option value="0.20">Mleczko sczepne 0,20 l/m²</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Tynk i wykończenie</div>
+    <div class="fg">
+      <div class="ig"><label>Typ tynku</label>
+        <select id="plasterType" onchange="calc()">
+          <option value="3.2">Silikonowy 1,5 mm (3,2 kg/m²)</option>
+          <option value="4.0">Silikonowy 2,0 mm (4,0 kg/m²)</option>
+          <option value="3.0">Silikatowy 1,5 mm (3,0 kg/m²)</option>
+          <option value="3.8">Mineralny 2,0 mm (3,8 kg/m²)</option>
+          <option value="2.8">Akrylowy 1,5 mm (2,8 kg/m²)</option>
+        </select>
+      </div>
+      <div class="ig"><label>Farba elewacyjna</label>
+        <select id="paintType" onchange="calc()">
+          <option value="0">Brak (tynk barwiony)</option>
+          <option value="0.15">Silikonowa 1× (0,15 l/m²)</option>
+          <option value="0.28">Silikonowa 2× (0,28 l/m²)</option>
+          <option value="0.20">Akrylowa 2× (0,20 l/m²)</option>
+        </select>
+      </div>
+      <div class="ig"><label>Grunt pod tynk (l/m²)</label><input type="number" id="primerRate" value="0.15" min="0" max="0.5" step="0.01" oninput="calc()"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Łączniki — strefa</div>
+    <div class="fg">
+      <div class="ig"><label>Wysokość budynku (m)</label><input type="number" id="buildH" value="9" min="2" max="300" oninput="recAnchors()"></div>
+      <div class="ig"><label>Strefa wiatrowa</label>
+        <select id="windZone" onchange="recAnchors()">
+          <option value="1.0">I — większość Polski</option>
+          <option value="1.25">II — pas nadbałtycki</option>
+          <option value="1.5">III — góry/Sudety</option>
+        </select>
+      </div>
+      <div class="ig"><label>Łączniki/m² (auto)</label><input type="number" id="anchPerM2" value="6" min="4" max="14" oninput="calc()"><span class="hint w">Można nadpisać</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Taśmy elewacyjne i malarskie</div>
+    <div class="fg">
+      <div class="ig"><label>Taśma uszczelniająca okienna (mb)</label><input type="number" id="tapeWin" value="60" min="0" oninput="calc()"><span class="hint">Niebieska/pomarańczowa</span></div>
+      <div class="ig"><label>Taśma rozprężna (mb)</label><input type="number" id="tapeExp" value="30" min="0" oninput="calc()"><span class="hint">Pod parapet</span></div>
+      <div class="ig"><label>Taśma elewacyjna ochronna (mb)</label><input type="number" id="tapeElew" value="40" min="0" oninput="calc()"><span class="hint">Do zabezpieczania krawędzi</span></div>
+      <div class="ig"><label>Taśma malarska (mb)</label><input type="number" id="tapeMal" value="50" min="0" oninput="calc()"><span class="hint">Do tynkowania, malowania</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Folie i akcesoria</div>
+    <div class="fg">
+      <div class="ig"><label>Folie ochronne na okna (szt.)</label><input type="number" id="foilCount" value="8" min="0" oninput="calc()"></div>
+      <div class="ig"><label>Obwód budynku (mb)</label><input type="number" id="perim" value="75" min="5" oninput="calc()"><span class="hint">Listwy startowe</span></div>
+      <div class="ig"><label>Obwód okien + drzwi (mb)</label><input type="number" id="winPerim" value="120" min="0" oninput="calc()"><span class="hint">Narożniki</span></div>
+      <div class="ig"><label>Obróbki dodatkowe (mb)</label><input type="number" id="flashMb" value="10" min="0" oninput="calc()"></div>
+      <div class="ig"><label>Profile dylatacyjne (mb)</label><input type="number" id="dilMb" value="0" min="0" oninput="calc()"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Narożniki — rodzaj</div>
+    <div class="fg">
+      <div class="ig"><label>Rodzaj narożnika</label>
+        <select id="cornerType" onchange="calc()">
+          <option value="pvc_siatka">Narożnik PVC z siatką (standard)</option>
+          <option value="pvc">Narożnik PVC zwykły</option>
+          <option value="alu">Narożnik aluminiowy</option>
+          <option value="kapinos">Narożnik z kapinosem (okapnik)</option>
+          <option value="pcv_diag">Narożnik diagonalny (dylatacyjny)</option>
+          <option value="siatka_pancerna">Narożnik z siatką pancerną</option>
+        </select>
+      </div>
+      <div class="ig"><label>Listwa przyokienna (z uszczelką)</label>
+        <select id="winStripType" onchange="calc()">
+          <option value="0">Brak</option>
+          <option value="1">Listwa przyokienna standard</option>
+          <option value="1.3">Listwa przyokienna z kapinosem</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Pianka montażowa — rodzaj i ilość</div>
+    <div id="foamContainer"></div>
+    <div class="btn-row" style="margin-top:8px;margin-bottom:0">
+      <button class="btn sm" onclick="addFoam()">+ Dodaj rodzaj pianki</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Własne pozycje — Dane projektu</div>
+    <div id="custom-ustawienia"></div>
+    <div class="btn-row" style="margin-top:8px;margin-bottom:0">
+      <button class="btn sm" onclick="openLibraryPicker('ustawienia')">📚 Z biblioteki</button>
+      <button class="btn sm" onclick="addCustom('ustawienia')">+ Własna pozycja</button>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<!-- ════════ WARIANTY ════════ -->
+<div class="tab-panel" id="tab-warianty">
+<div class="wrap">
+  <div class="section">
+    <div class="sec-head">Wybierz wariant grubości EPS</div>
+    <div style="font-size:.71rem;color:var(--mut);margin-bottom:10px">Kliknij kartę aby wybrać wariant — aktualizuje pasek i wycenę.</div>
+    <div class="vgrid" id="cardsContainer"></div>
+  </div>
+  <div class="section">
+    <div class="sec-head">Zestawienie zbiorcze</div>
+    <div class="btn-row">
+      <button class="btn" onclick="exportCSV()">⬇ CSV</button>
+      <button class="btn" onclick="window.print()">🖨 Drukuj</button>
+    </div>
+    <div class="tw">
+      <table class="t"><thead><tr>
+        <th>Grubość</th><th>EPS m²</th><th>m³</th><th>Łączniki</th><th>Klej</th><th>Zbr.</th><th>Siatka</th><th>U</th><th>Koszt EPS</th><th>Status</th>
+      </tr></thead><tbody id="tableBody"></tbody></table>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ════════ MATERIAŁY ════════ -->
+<div class="tab-panel" id="tab-materialy">
+<div class="wrap">
+  <div class="sec-head">Pełne zestawienie materiałów</div>
+  <div id="materialsSection"></div>
+  <div class="card">
+    <div class="card-title">Własne pozycje — Materiały</div>
+    <div id="custom-materialy"></div>
+    <div class="btn-row" style="margin-top:8px;margin-bottom:0">
+      <button class="btn sm" onclick="openLibraryPicker('materialy')">📚 Dodaj z biblioteki</button>
+      <button class="btn sm" onclick="addCustom('materialy')">+ Własny materiał</button>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ════════ BIBLIOTEKA ════════ -->
+<div class="tab-panel" id="tab-biblioteka">
+<div class="wrap">
+  <div class="sec-head">Biblioteka materiałów i robocizny</div>
+
+  <!-- Przełącznik biblioteki -->
+  <div style="display:flex;gap:6px;margin-bottom:10px">
+    <button class="btn lib-mode-btn active" id="libmode-mat" onclick="setLibMode('mat')" style="flex:1;justify-content:center">🧱 Materiały</button>
+    <button class="btn lib-mode-btn" id="libmode-rob" onclick="setLibMode('rob')" style="flex:1;justify-content:center">👷 Robocizna</button>
+    <button class="btn lib-mode-btn" id="libmode-fav" onclick="setLibMode('fav')" style="flex:1;justify-content:center">⭐ Ulubione</button>
+  </div>
+
+  <!-- Wyszukiwarka -->
+  <div class="card" style="padding:10px 12px">
+    <input type="text" id="libSearch" placeholder="🔍 Szukaj w bibliotece…" oninput="renderLibrary()"
+      style="width:100%;background:var(--card2);border:1px solid var(--brd);border-radius:8px;color:var(--txt);font-size:.9rem;padding:9px 12px;outline:none">
+    <div id="libCatFilter" style="display:flex;gap:5px;flex-wrap:wrap;margin-top:8px"></div>
+  </div>
+
+  <div style="font-size:.65rem;color:var(--mut);margin:8px 2px">
+    Ceny orientacyjne, baza z <span class="price-date-label" style="color:var(--acc2)">—</span>.
+    Kliknij pozycję aby dodać do projektu z możliwością edycji.
+  </div>
+
+  <div id="libraryList"></div>
+</div>
+</div>
+
+<!-- ════════ PARAPETY ════════ -->
+<div class="tab-panel" id="tab-parapety">
+<div class="wrap">
+  <div class="sec-head">Parapety zewnętrzne</div>
+  <div class="btn-row"><button class="btn pri" onclick="addParapet()">+ Dodaj parapet</button></div>
+  <div id="parapetsContainer"></div>
+  <div class="card" style="margin-top:10px">
+    <div class="card-title">Podsumowanie parapetów</div>
+    <div id="parapetsSummary"></div>
+  </div>
+  <div class="card">
+    <div class="card-title">Własne pozycje — Parapety / obróbki</div>
+    <div id="custom-parapety"></div>
+    <div class="btn-row" style="margin-top:8px;margin-bottom:0">
+      <button class="btn sm" onclick="openLibraryPicker('parapety')">📚 Z biblioteki</button>
+      <button class="btn sm" onclick="addCustom('parapety')">+ Własna pozycja</button>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ════════ PRACE DODATKOWE ════════ -->
+<div class="tab-panel" id="tab-dodatki">
+<div class="wrap">
+  <div class="sec-head">Prace dodatkowe</div>
+  <div id="extrasContainer"></div>
+  <div class="card">
+    <div class="card-title">Koszt prac dodatkowych</div>
+    <div id="extrasSummary"></div>
+  </div>
+  <div class="card">
+    <div class="card-title">Własne pozycje — Prace</div>
+    <div id="custom-dodatki"></div>
+    <div class="btn-row" style="margin-top:8px;margin-bottom:0">
+      <button class="btn sm" onclick="openLibraryPicker('dodatki')">📚 Z biblioteki robocizny</button>
+      <button class="btn sm" onclick="addCustom('dodatki')">+ Własna praca</button>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ════════ ŁĄCZNIKI ════════ -->
+<div class="tab-panel" id="tab-lacze">
+<div class="wrap">
+  <div class="sec-head">Łączniki mechaniczne</div>
+  <div class="card">
+    <div class="card-title">Dobór kołka — typ i długość → cena</div>
+    <div class="fg">
+      <div class="ig"><label>Rodzaj kołka</label>
+        <select id="kolekType" onchange="updKolekOptions()">
+          <option value="pcv">Trzpień PCV (wbijany)</option>
+          <option value="met">Trzpień metalowy (wkręcany)</option>
+          <option value="termo">Z wkładką termiczną</option>
+        </select>
+      </div>
+      <div class="ig"><label>Długość kołka</label>
+        <select id="kolekLen" onchange="updKolekPrice()"></select>
+      </div>
+      <div class="ig"><label>Cena jedn. (zł/szt.) — z biblioteki</label>
+        <input type="number" id="kolekPrice" value="0.90" min="0" step="0.01" oninput="calc()">
+        <span class="hint w" id="kolekHint">cena rynkowa wg długości</span>
+      </div>
+    </div>
+    <div style="margin-top:8px;font-size:.68rem;color:var(--mut)">
+      Dobór długości: <strong style="color:var(--txt)">grubość EPS + tynk + zbrojenie + zakotwienie</strong>.
+      Cena pobierana automatycznie z biblioteki materiałów wg typu i długości — możesz nadpisać.
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">Rodzaj łącznika i zaślepki</div>
+    <div class="fg">
+      <div class="ig"><label>Rodzaj trzpienia</label>
+        <select id="anchType" onchange="calc()">
+          <option value="stal">Stalowy ocynkowany</option>
+          <option value="poliamid">Poliamidowy (bez mostków)</option>
+          <option value="termo">Z wkładką termiczną</option>
+        </select>
+      </div>
+      <div class="ig"><label>Średnica łącznika (mm)</label>
+        <select id="anchDia" onchange="calcAnchor()">
+          <option value="8">8 mm (talerzyk 60 mm)</option>
+          <option value="10" selected>10 mm (talerzyk 60 mm)</option>
+          <option value="60">Talerzyk powiększony 90 mm</option>
+        </select>
+      </div>
+      <div class="ig"><label>Rodzaj zaślepki</label>
+        <select id="capType" onchange="calc()">
+          <option value="0">Brak zaślepek</option>
+          <option value="eps_bialy">Zaślepka styropianowa biała</option>
+          <option value="eps_grafit">Zaślepka styropianowa grafitowa</option>
+          <option value="welna">Zaślepka z wełny mineralnej</option>
+        </select>
+      </div>
+      <div class="ig"><label>Średnica zaślepki (mm)</label>
+        <select id="capDia" onchange="calc()">
+          <option value="60">60 mm (standard)</option>
+          <option value="70">70 mm</option>
+          <option value="90">90 mm (do talerzyka pow.)</option>
+        </select>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">Dobór długości łącznika</div>
+    <div class="fg">
+      <div class="ig"><label>Grubość styropianu (cm)</label>
+        <select id="ancEps" onchange="calcAnchor()">
+          <option value="5">5</option><option value="8">8</option><option value="10">10</option>
+          <option value="12">12</option><option value="14">14</option><option value="15" selected>15</option>
+          <option value="16">16</option><option value="18">18</option><option value="20">20</option>
+          <option value="25">25</option><option value="30">30</option>
+        </select>
+      </div>
+      <div class="ig"><label>Typ podłoża</label>
+        <select id="ancSubst" onchange="calcAnchor()">
+          <option value="50">Cegła pełna / beton (+50mm)</option>
+          <option value="80">Pustak ceramiczny (+80mm)</option>
+          <option value="60">Beton komórkowy (+60mm)</option>
+          <option value="100">Cegła dziurawka (+100mm)</option>
+        </select>
+      </div>
+      <div class="ig"><label>Tynk bazowy (mm)</label><input type="number" id="ancTynk" value="10" min="0" max="30" oninput="calcAnchor()"></div>
+      <div class="ig"><label>Warstwa zbrojna (mm)</label><input type="number" id="ancWarst" value="5" min="3" max="10" oninput="calcAnchor()"></div>
+    </div>
+    <div id="anchorResult" style="margin-top:12px"></div>
+  </div>
+  <div class="sec-head" style="margin-top:16px">Tabela długości wg EPS i podłoża</div>
+  <div class="tw">
+    <table class="t"><thead><tr><th>EPS</th><th>Cegła/beton</th><th>Pustak</th><th>Bet.kom.</th><th>Dziurawka</th><th>Ilość szt.</th></tr></thead><tbody id="anchorTableBody"></tbody></table>
+  </div>
+  <div class="card">
+    <div class="card-title">Własne pozycje — Łączniki</div>
+    <div id="custom-lacze"></div>
+    <div class="btn-row" style="margin-top:8px;margin-bottom:0">
+      <button class="btn sm" onclick="openLibraryPicker('lacze')">📚 Z biblioteki</button>
+      <button class="btn sm" onclick="addCustom('lacze')">+ Własna pozycja</button>
+    </div>
+  </div>
+  <div class="note"><strong>Trzpień:</strong> Stalowy → cegła pełna, beton. Poliamidowy → pustak ceramiczny, beton komórkowy. Z wkładką termiczną → budynki ≥20m. Wybrany: <span id="ancTypeLbl" style="color:var(--acc2)"></span></div>
+</div>
+</div>
+
+<!-- ════════ CENY ════════ -->
+<div class="tab-panel" id="tab-ceny">
+<div class="wrap">
+  <div class="sec-head">Edytowalne ceny jednostkowe</div>
+  <div class="card">
+    <p style="font-size:.69rem;color:var(--mut);margin-bottom:10px">Zmień wartości — aktualizacja na bieżąco. Te ceny używane gdy główna hurtownia = "ceny ręczne".</p>
+    <div class="fg fg2" id="pricesGrid"></div>
+  </div>
+  <div class="sec-head">Koszt całkowity — wybrany wariant</div>
+  <div id="costSection"></div>
+  <div class="sec-head">Wszystkie warianty</div>
+  <div class="tw">
+    <table class="t"><thead><tr><th>EPS</th><th>Styropian</th><th>Mat.</th><th>Prace</th><th>Ruszt.</th><th>Robocizna</th><th>RAZEM</th><th>zł/m²</th></tr></thead><tbody id="costTableBody"></tbody></table>
+  </div>
+</div>
+</div>
+
+<!-- ════════ PORÓWNANIE ════════ -->
+<div class="tab-panel" id="tab-porownanie">
+<div class="wrap">
+  <div class="sec-head">Źródła cen</div>
+  <div class="card">
+    <div class="card-title">Własne źródła</div>
+    <div id="sourcesContainer"></div>
+    <div class="btn-row" style="margin-top:8px">
+      <button class="btn sm" onclick="addSource('url')">+ URL hurtowni</button>
+      <button class="btn sm" onclick="addSource('file')">+ Wgraj cennik CSV</button>
+    </div>
+    <input type="file" id="fileInput" accept=".csv,.txt" style="display:none" onchange="parseCSVFile(event)">
+  </div>
+  <div class="sec-head">Aktualizacja cen</div>
+  <div class="card">
+    <p style="font-size:.69rem;color:var(--mut);margin-bottom:6px">AI przeszuka <strong style="color:var(--txt)">mega1000.pl · styro24.pl · Castorama/Leroy Merlin</strong> + dodane źródła. Wymaga klucza API Anthropic (zapisywany lokalnie). Bez klucza działa cennik referencyjny.</p>
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;padding:7px 10px;background:var(--card2);border:1px solid var(--brd);border-radius:8px">
+      <span style="font-size:1rem">📅</span>
+      <div style="flex:1">
+        <div style="font-size:.62rem;color:var(--mut);text-transform:uppercase;letter-spacing:.06em">Data aktualnego cennika</div>
+        <div style="font-size:.85rem;font-weight:700;color:var(--acc2)" class="price-date-label">—</div>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn pri" id="btnRefresh" onclick="refreshPrices()">🔄 Aktualizuj ceny</button>
+      <button class="btn grn" onclick="applyBestPrices()">✅ Zastosuj najniższe</button>
+      <button class="btn" onclick="promptApiKey()">🔑 Klucz API</button>
+    </div>
+    <div id="aiStatus" style="display:none"></div>
+  </div>
+  <div class="sec-head">Porównanie cen</div>
+  <div id="priceCompareSection"><div class="note">Dane referencyjne ładowane automatycznie. Kliknij "Aktualizuj ceny" aby pobrać aktualne.</div></div>
+</div>
+</div>
+
+<!-- ════════ WYCENA ════════ -->
+<div class="tab-panel" id="tab-wycena">
+<div class="wrap">
+  <div class="sec-head">Pełna wycena projektu</div>
+
+  <!-- opcje rusztowania -->
+  <div class="toggle-rusz">
+    <input type="checkbox" id="rusz-toggle" checked onchange="calc()">
+    <label for="rusz-toggle">Uwzględnij rusztowanie w wycenie</label>
+    <span id="rusz-toggle-cost" style="font-size:.78rem;font-weight:700;color:var(--acc2)"></span>
+  </div>
+
+  <!-- przyciski eksportu -->
+  <div class="btn-row">
+    <button class="btn pri" onclick="exportPDF('full')">📄 PDF — pełna wycena</button>
+    <button class="btn" onclick="exportPDF('materialy')">📦 PDF — tylko materiały</button>
+    <button class="btn" onclick="exportCSVFull()">⬇ CSV</button>
+    <button class="btn" onclick="window.print()">🖨 Drukuj</button>
+    <button class="btn" onclick="resetWycenaEdits()" title="Przywróć ceny i ilości obliczone automatycznie">↺ Reset edycji</button>
+  </div>
+
+  <!-- dane zleceniodawcy -->
+  <div id="wycena-editor">
+    <div class="we-section">
+      <div class="we-title">Dane zleceniodawcy i projektu</div>
+      <div class="fg">
+        <div class="ig"><label>Zamawiający / Inwestor</label><input type="text" id="wycena-klient" placeholder="Jan Kowalski" oninput="updateWycenaSummary()"></div>
+        <div class="ig"><label>Adres budowy</label><input type="text" id="wycena-adres" placeholder="ul. Budowlana 1, Warszawa" oninput="updateWycenaSummary()"></div>
+        <div class="ig"><label>Data sporządzenia</label><input type="date" id="wycena-data" oninput="updateWycenaSummary()"></div>
+        <div class="ig"><label>Wykonawca / Firma</label><input type="text" id="wycena-wyk" placeholder="Nazwa firmy wykonawczej" oninput="updateWycenaSummary()"></div>
+        <div class="ig"><label>Nr wyceny / Oferty</label><input type="text" id="wycena-nr" placeholder="np. WYC/2026/001" oninput="updateWycenaSummary()"></div>
+        <div class="ig"><label>Termin realizacji</label><input type="text" id="wycena-termin" placeholder="np. 6–8 tygodni" oninput="updateWycenaSummary()"></div>
+      </div>
+    </div>
+
+    <!-- SEKCJA MATERIAŁY -->
+    <div class="we-title" style="margin-top:16px;margin-bottom:6px">Sekcja I — Materiały budowlane
+      <span style="float:right"><button class="btn sm" onclick="exportPDF('materialy')" style="font-size:.62rem;padding:4px 9px">📦 PDF materiały</button></span>
+    </div>
+    <div class="wys-head" style="margin-top:0">
+      <div class="wys-label"><div class="icon" style="background:rgba(91,156,246,.2)">🧱</div>A. Izolacja termiczna EPS</div>
+      <div class="wys-subtotal" id="wys-subtot-eps">—</div>
+    </div>
+    <div class="wys-body" id="wys-body-eps"></div>
+
+    <div class="wys-head">
+      <div class="wys-label"><div class="icon" style="background:rgba(232,84,26,.18)">⚙</div>B. Kleje, masy, siatka</div>
+      <div class="wys-subtotal" id="wys-subtot-kleje">—</div>
+    </div>
+    <div class="wys-body" id="wys-body-kleje"></div>
+
+    <div class="wys-head">
+      <div class="wys-label"><div class="icon" style="background:rgba(167,139,250,.2)">🎨</div>C. Tynk, farba, grunty</div>
+      <div class="wys-subtotal" id="wys-subtot-tynk">—</div>
+    </div>
+    <div class="wys-body" id="wys-body-tynk"></div>
+
+    <div class="wys-head">
+      <div class="wys-label"><div class="icon" style="background:rgba(62,207,142,.15)">🔩</div>D. Łączniki i zaślepki</div>
+      <div class="wys-subtotal" id="wys-subtot-lacze">—</div>
+    </div>
+    <div class="wys-body" id="wys-body-lacze"></div>
+
+    <div class="wys-head">
+      <div class="wys-label"><div class="icon" style="background:rgba(245,166,35,.15)">📐</div>E. Profile, listwy, obróbki</div>
+      <div class="wys-subtotal" id="wys-subtot-profile">—</div>
+    </div>
+    <div class="wys-body" id="wys-body-profile"></div>
+
+    <div class="wys-head">
+      <div class="wys-label"><div class="icon" style="background:rgba(240,106,106,.15)">🪟</div>F. Parapety i obróbki blacharskie</div>
+      <div class="wys-subtotal" id="wys-subtot-parapety">—</div>
+    </div>
+    <div class="wys-body" id="wys-body-parapety"></div>
+
+    <div class="wys-head">
+      <div class="wys-label"><div class="icon" style="background:rgba(91,156,246,.15)">🧴</div>G. Taśmy, folie, pianka</div>
+      <div class="wys-subtotal" id="wys-subtot-tasmy">—</div>
+    </div>
+    <div class="wys-body" id="wys-body-tasmy"></div>
+
+    <div class="wys-head" id="wys-head-custom-mat">
+      <div class="wys-label"><div class="icon" style="background:rgba(167,139,250,.15)">◆</div>H. Własne materiały</div>
+      <div class="wys-subtotal" id="wys-subtot-custom">—</div>
+    </div>
+    <div class="wys-body" id="wys-body-custom"></div>
+
+    <!-- SEKCJA ROBOCIZNA -->
+    <div class="we-title" style="margin-top:18px;margin-bottom:6px">Sekcja II — Robocizna i usługi</div>
+    <div class="wys-head" style="margin-top:0">
+      <div class="wys-label"><div class="icon" style="background:rgba(232,84,26,.2)">👷</div>I. Robocizna montażowa</div>
+      <div class="wys-subtotal" id="wys-subtot-labor">—</div>
+    </div>
+    <div class="wys-body" id="wys-body-labor"></div>
+
+    <div class="wys-head">
+      <div class="wys-label"><div class="icon" style="background:rgba(91,156,246,.2)">🏗</div>J. Rusztowanie</div>
+      <div class="wys-subtotal" id="wys-subtot-rusz">—</div>
+    </div>
+    <div class="wys-body" id="wys-body-rusz"></div>
+
+    <div class="wys-head">
+      <div class="wys-label"><div class="icon" style="background:rgba(62,207,142,.15)">🔧</div>K. Prace dodatkowe i przygotowawcze</div>
+      <div class="wys-subtotal" id="wys-subtot-prace">—</div>
+    </div>
+    <div class="wys-body" id="wys-body-prace"></div>
+
+    <div class="wys-head" id="wys-head-custom-rob">
+      <div class="wys-label"><div class="icon" style="background:rgba(167,139,250,.15)">◆</div>L. Własne prace / usługi</div>
+      <div class="wys-subtotal" id="wys-subtot-custom-rob">—</div>
+    </div>
+    <div class="wys-body" id="wys-body-custom-rob"></div>
+
+    <div class="we-section" style="margin-top:14px">
+      <div class="we-title">Uwagi do wyceny</div>
+      <textarea id="wycena-notes" rows="3" style="background:var(--card);border:1px solid var(--brd);border-radius:7px;color:var(--txt);padding:8px;width:100%;outline:none;font-size:.79rem;resize:vertical;" placeholder="Warunki płatności, gwarancja, uwagi techniczne, wyłączenia z zakresu…" oninput="updateWycenaSummary()"></textarea>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:10px">
+    <div class="card-title">Podsumowanie wyceny</div>
+    <div id="wycena-summary"></div>
+  </div>
+</div>
+</div>
+
+<!-- ════════ RUSZTOWANIE ════════ -->
+<div class="tab-panel" id="tab-rusztowanie">
+<div class="wrap">
+  <div class="sec-head">Rusztowanie elewacyjne</div>
+  <div class="toggle-rusz" style="margin-bottom:12px">
+    <input type="checkbox" id="rusz-toggle2" checked onchange="document.getElementById('rusz-toggle').checked=this.checked;calc()">
+    <label for="rusz-toggle2" style="font-size:.82rem;font-weight:600">Uwzględnij rusztowanie w wycenie i kosztorysie</label>
+    <span id="rusz-toggle-cost2" style="font-size:.78rem;font-weight:700;color:var(--acc2)"></span>
+  </div>
+  <div class="card" id="rusz-card">
+    <div class="fg fg2">
+      <div class="ig"><label>Czas prac (tygodnie)</label><input type="number" id="ruszW" value="6" min="1" oninput="calc()"></div>
+      <div class="ig"><label>Dzierżawa (zł/m²/mies.)</label><input type="number" id="ruszP" value="8" min="0" step=".5" oninput="calc()"></div>
+      <div class="ig"><label>Montaż (zł/m²)</label><input type="number" id="ruszM" value="12" min="0" oninput="calc()"></div>
+      <div class="ig"><label>Siatka ochronna (zł/m²)</label><input type="number" id="ruszS" value="4" min="0" step=".5" oninput="calc()"></div>
+    </div>
+    <div class="rgrid" id="ruszStats"></div>
+  </div>
+  <div class="note"><strong>Pow. rusztowania:</strong> ×1,18 pow. elewacji (trójkąty narożne, balkony).</div>
+  <div class="note"><strong>Montaż + demontaż:</strong> 2 × stawka montażu — koszt jednorazowy.</div>
+  <div class="note"><strong>Wyłączenie:</strong> Odznacz checkbox aby usunąć rusztowanie z wyceny — np. gdy klient zapewnia rusztowanie własne lub umawia je osobno.</div>
+</div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay hidden" id="modal-proj">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('modal-proj')">✕</button>
+    <h3>Projekt</h3>
+    <div class="ig" style="margin-bottom:10px"><label>Nazwa projektu</label><input type="text" id="proj-name-input" placeholder="np. Dom Kowalski — elewacja"></div>
+    <div class="btn-row"><button class="btn pri" onclick="saveNewProject()">💾 Zapisz</button><button class="btn" onclick="closeModal('modal-proj')">Anuluj</button></div>
+    <div style="margin-top:14px;border-top:1px solid var(--brd);padding-top:10px">
+      <div class="card-title" style="margin-bottom:8px">Zapisane projekty</div>
+      <div id="proj-list"></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay hidden" id="modal-libadd">
+  <div class="modal"></div>
+</div>
+
+<script>
+// ════════════ CONSTANTS ════════════
+const THICK=[5,8,10,12,14,15,16,18,20,25,30];
+const WALL_LAMBDA={cegla_pelna:0.77,pustak_ceram:0.45,beton_kom:0.12,zebet:2.0,cegla_silikat:0.70,inne:null};
+
+let selectedVariant=15, parapets=[], priceSources=[], priceCompData=null;
+let projects={}, currentProject=null, wycenaRows=[], customItems={};
+let wycenaManualEdits={}; // {rowKey: {qty, price, shop}} — ręczne nadpisania w wycenie
+const CUSTOM_TABS=['ustawienia','materialy','parapety','dodatki','lacze'];
+CUSTOM_TABS.forEach(t=>customItems[t]=[]);
+
+const EXTRAS_DEF=[
+  {id:'skucie',lbl:'Skucie starych tynków',unit:'m²',qDef:350,pDef:12,hint:'robocizna + wywóz'},
+  {id:'wyrownanie',lbl:'Wyrównanie ubytków w ścianie',unit:'m²',qDef:350,pDef:3,hint:'zaprawa naprawcza'},
+  {id:'impreg',lbl:'Dodatkowa impregnacja podłoża',unit:'m²',qDef:350,pDef:5,hint:'preparat specjalistyczny'},
+  {id:'odgrzyb',lbl:'Odgrzybienie / biocyd',unit:'m²',qDef:350,pDef:8,hint:'przed montażem'},
+  {id:'wywoz',lbl:'Wywóz i utylizacja gruzu',unit:'m³',qDef:2,pDef:120,hint:'~0,5 m³ / 100 m²'},
+  {id:'ruszt_ex',lbl:'Rusztowanie specjalne (balkon/wykusz)',unit:'kpl',qDef:1,pDef:800,hint:'koszt dodatkowy'},
+];
+
+// pianka — multi-row select
+let foamItems=[{type:'niskoprezna',count:4}];
+const FOAM_TYPES={
+  niskoprezna:{name:'Pianka niskoprężna (do okien/EPS)',price:18},
+  uniwersalna:{name:'Pianka uniwersalna montażowa',price:14},
+  pistoletowa:{name:'Pianka pistoletowa PRO',price:22},
+  klej_piana:{name:'Klej-piana do styropianu',price:24},
+  ognioodporna:{name:'Pianka ognioodporna B1',price:32},
+};
+
+const PRICE_DEFS=[
+  {id:'p_eps',lbl:'Styropian EPS (zł/m²/cm gr.)',def:1.30,hint:'15cm ≈ 26–30 zł/m²'},
+  {id:'p_anchor',lbl:'Łącznik mech. (zł/szt.)',def:0.85,hint:''},
+  {id:'p_cap',lbl:'Zaślepka łącznika (zł/szt.)',def:0.22,hint:'styropian/wełna'},
+  {id:'p_adhesive',lbl:'Masa klejąca EPS (zł/kg)',def:1.70,hint:'25kg ≈ 42–48 zł'},
+  {id:'p_meshkg',lbl:'Masa zbrojąca (zł/kg)',def:1.85,hint:'25kg ≈ 44–50 zł'},
+  {id:'p_mesh',lbl:'Siatka zbrojąca (zł/m²)',def:3.50,hint:'145 g/m²'},
+  {id:'p_plaster',lbl:'Tynk elewacyjny (zł/kg)',def:5.50,hint:'silikonowy'},
+  {id:'p_primer',lbl:'Grunt pod tynk (zł/l)',def:11.0,hint:''},
+  {id:'p_paint',lbl:'Farba elewacyjna (zł/l)',def:17.0,hint:''},
+  {id:'p_starter',lbl:'Listwa startowa Al 2m (zł/szt.)',def:8.50,hint:''},
+  {id:'p_corner',lbl:'Narożnik (zł/mb)',def:3.20,hint:'wg rodzaju'},
+  {id:'p_winstrip',lbl:'Listwa przyokienna (zł/mb)',def:6.50,hint:''},
+  {id:'p_flash',lbl:'Obróbka blacharska (zł/mb)',def:35.0,hint:''},
+  {id:'p_dil',lbl:'Profil dylatacyjny (zł/mb)',def:14.0,hint:''},
+  {id:'p_foil',lbl:'Folia okienna (zł/szt.)',def:4.50,hint:''},
+  {id:'p_tapew',lbl:'Taśma uszczelniająca okn. (zł/mb)',def:3.50,hint:''},
+  {id:'p_tapee',lbl:'Taśma rozprężna (zł/mb)',def:6.00,hint:''},
+  {id:'p_tapeelew',lbl:'Taśma elewacyjna ochronna (zł/mb)',def:2.20,hint:''},
+  {id:'p_tapemal',lbl:'Taśma malarska (zł/mb)',def:1.20,hint:''},
+  {id:'p_primsub',lbl:'Grunt podłoża (zł/l)',def:12.0,hint:''},
+  {id:'p_bond',lbl:'Masa sczepna (zł/kg lub l)',def:15.0,hint:''},
+  {id:'p_labor',lbl:'Robocizna (zł/m²)',def:80.0,hint:'pełny ETICS'},
+];
+
+// Narożniki — mnożniki ceny
+const CORNER_MULT={pvc_siatka:1.0,pvc:0.7,alu:1.6,kapinos:1.8,pcv_diag:2.2,siatka_pancerna:1.5};
+
+// Ceny per hurtownia (mnożniki względem ceny bazowej / ręcznej)
+// 'srednia' = średnia rynkowa, 'posrednia' = opcja pośrednia (między najtańszą a średnią)
+const SHOP_MULT={
+  'mega1000.pl':0.95,
+  'styro24.pl':0.92,
+  'Castorama/LM':1.18,
+  'srednia':1.05,        // średnia cena rynkowa
+  'posrednia':0.98,      // opcja cenowa pośrednia
+  'reczne':1.0
+};
+
+// ════════════ HELPERS ════════════
+const gv=id=>{
+  const el=document.getElementById(id);
+  if(!el)return 0;
+  const v=parseFloat(el.value);
+  return (isNaN(v)||!isFinite(v))?0:v;
+};
+const gs=id=>document.getElementById(id)?.value||'';
+
+// Walidacja pól liczbowych — podświetla błędne pola i zwraca komunikaty
+function validateInputs(){
+  const issues=[];
+  document.querySelectorAll('input[type=number]').forEach(el=>{
+    el.classList.remove('input-error');
+    if(el.value==='')return; // puste = dozwolone, traktowane jako 0
+    const v=parseFloat(el.value);
+    const min=el.min!==''?parseFloat(el.min):null;
+    const max=el.max!==''?parseFloat(el.max):null;
+    let bad=false;
+    if(isNaN(v)||!isFinite(v)){bad=true;}
+    else if(min!==null&&v<min){bad=true;}
+    else if(max!==null&&v>max){bad=true;}
+    if(bad){
+      el.classList.add('input-error');
+      const lbl=el.closest('.ig')?.querySelector('label')?.textContent||el.id;
+      issues.push(lbl);
+    }
+  });
+  return issues;
+}
+const fmt=(n,d=0)=>n.toLocaleString('pl-PL',{minimumFractionDigits:d,maximumFractionDigits:d});
+const pln=n=>fmt(n,0)+' zł';
+const calcU=(t,lam,u0)=>1/(0.13+1/u0+t/lam+0.04);
+const uColor=u=>u<=0.20?'#3ecf8e':u<=0.25?'#7eefc4':u<=0.30?'#f5a623':'#f06a6a';
+const uPct=u=>Math.max(5,Math.min(100,Math.round((0.65-u)/0.55*100)));
+const isRec=t=>t===15||t===20;
+
+// price with main shop multiplier
+function shopPrice(baseId){
+  const base=gv(baseId)||0;
+  const shop=gs('mainShop')||'reczne';
+  if(shop==='reczne')return base;
+  return base*(SHOP_MULT[shop]||1);
+}
+
+// ════════════ WALL U0 ════════════
+function updateWallU(){
+  const mat=gs('wallMat'),thick=gv('wallThick')/100;
+  const hint=document.getElementById('wallUhint');
+  if(mat==='inne'){if(hint)hint.textContent='Wpisz U₀ ręcznie';calc();return;}
+  const lam=WALL_LAMBDA[mat];if(!lam){calc();return;}
+  const U0=1/(0.13+thick/lam+0.04);
+  const el=document.getElementById('wallU0');if(el)el.value=U0.toFixed(3);
+  if(hint)hint.textContent=`U₀ ≈ ${U0.toFixed(3)} (λ=${lam})`;
+  calc();
+}
+
+// ════════════ ANCHORS ════════════
+function recAnchors(){
+  const h=gv('buildH')||9,wf=parseFloat(gs('windZone'))||1;
+  const base=h<=20?6:h<=60?8:10;
+  const el=document.getElementById('anchPerM2');if(el)el.value=Math.ceil(base*wf);
+  calcAnchor();calc();
+}
+
+function calcAnchor(){
+  const eps=gv('ancEps')||15,subst=gv('ancSubst')||50;
+  const tynk=gv('ancTynk')||10,warst=gv('ancWarst')||5;
+  const total=eps*10+tynk+warst+subst,rnd=Math.ceil(total/10)*10;
+  const dia=gs('anchDia')||'10';
+  const res=document.getElementById('anchorResult');
+  if(res)res.innerHTML=`
+    <div style="background:var(--card2);border-radius:8px;padding:10px 12px">
+      <div style="font-size:.7rem;color:var(--mut);margin-bottom:5px">Obliczona długość minimalna:</div>
+      <div style="font-family:var(--font-head);font-size:1.45rem;font-weight:800;color:var(--acc2)">${total} mm <span style="font-size:.85rem;color:var(--mut)">→ wybierz <strong style="color:var(--acc)">${rnd} mm</strong></span></div>
+      <div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:6px">
+        <span style="font-size:.65rem;color:var(--mut)">EPS: <b style="color:var(--txt)">${eps*10}mm</b></span>
+        <span style="font-size:.65rem;color:var(--mut)">Tynk: <b style="color:var(--txt)">${tynk}mm</b></span>
+        <span style="font-size:.65rem;color:var(--mut)">Zbroj.: <b style="color:var(--txt)">${warst}mm</b></span>
+        <span style="font-size:.65rem;color:var(--mut)">Zakotw.: <b style="color:var(--txt)">${subst}mm</b></span>
+        <span style="font-size:.65rem;color:var(--mut)">Średnica: <b style="color:var(--txt)">${dia==='60'?'talerz 90mm':dia+'mm'}</b></span>
+      </div>
+    </div>`;
+  const tbody=document.getElementById('anchorTableBody');
+  if(tbody){
+    tbody.innerHTML='';
+    const ty=gv('ancTynk')||10,wa=gv('ancWarst')||5,area=gv('area')||350,a=gv('anchPerM2')||6;
+    THICK.forEach(t=>{
+      tbody.innerHTML+=`<tr><td><strong>${t} cm</strong></td>${[50,80,60,100].map(s=>`<td>${Math.ceil((t*10+ty+wa+s)/10)*10} mm</td>`).join('')}<td>${fmt(Math.ceil(area*a))}</td></tr>`;
+    });
+  }
+  const lbl=document.getElementById('ancTypeLbl');
+  const m={stal:'Stalowy ocynkowany',poliamid:'Poliamidowy',termo:'Z wkładką termiczną'};
+  if(lbl)lbl.textContent=m[gs('anchType')]||'Stalowy';
+}
+
+// ── Dobór kołka wg typu i długości (z biblioteki) ──
+function kolekListFor(type){
+  // zwraca pozycje z MATERIAL_LIBRARY z kategorii laczniki danego typu
+  if(typeof MATERIAL_LIBRARY==='undefined')return [];
+  const prefix=type==='pcv'?'kolek_pcv_':type==='met'?'kolek_met_':'kolek_termo_';
+  return MATERIAL_LIBRARY.filter(x=>x.id.startsWith(prefix));
+}
+function updKolekOptions(){
+  const type=gs('kolekType')||'pcv';
+  const sel=document.getElementById('kolekLen');
+  if(!sel)return;
+  const list=kolekListFor(type);
+  sel.innerHTML=list.map(x=>{
+    const mm=x.id.replace(/\D/g,'');
+    return `<option value="${x.id}">${mm} mm — ${x.note||''}</option>`;
+  }).join('');
+  updKolekPrice();
+}
+function updKolekPrice(){
+  const id=gs('kolekLen');
+  const it=typeof MATERIAL_LIBRARY!=='undefined'?MATERIAL_LIBRARY.find(x=>x.id===id):null;
+  const el=document.getElementById('kolekPrice');
+  const hint=document.getElementById('kolekHint');
+  if(it&&el){
+    el.value=it.avg;
+    if(hint)hint.textContent=`rynkowo ${fmt(it.low,2)}–${fmt(it.high,2)} zł — ${it.name}`;
+  }
+  // synchronizuj z ceną w PRICE_DEFS (p_anchor)
+  const pAnch=document.getElementById('p_anchor');
+  if(pAnch&&el)pAnch.value=el.value;
+  calc();
+}
+
+// ════════════ PARAPETS ════════════
+// Materiały blachy: cena za arkusz 1×2m (2 m²)
+const SHEET_TYPES={
+  blacha_ocynk:{name:'Blacha ocynkowana 0,55mm',sheetPrice:72},
+  blacha_powlek:{name:'Blacha powlekana 0,5mm',sheetPrice:98},
+  blacha_tytan:{name:'Blacha tytan-cynk 0,7mm',sheetPrice:230},
+  aluminium:{name:'Aluminium 0,7mm',sheetPrice:140},
+  miedz:{name:'Miedź 0,6mm',sheetPrice:420},
+};
+
+function addParapet(d=null){
+  const p=d||{name:'Parapet typ '+(parapets.length+1),count:1,width:250,length:1200,bend:40,
+    material:'blacha_ocynk',sheetW:1000,sheetL:2000,sheetPrice:72,
+    bendsPer:2,bendCost:5,cutsPer:2,cutCost:4,laborPer:30};
+  if(!d){
+    // uzupełnij brakujące pola dla starszych projektów
+    if(p.sheetW===undefined)Object.assign(p,{sheetW:1000,sheetL:2000,sheetPrice:72,bendsPer:2,bendCost:5,cutsPer:2,cutCost:4,laborPer:30});
+    parapets.push(p);
+  }
+  renderParapets();calc();
+}
+
+// oblicza dane jednego parapetu
+function parapetCalc(p){
+  const devMm=p.width+2*(p.bend||0);            // rozwinięcie szerokości [mm]
+  const devM=devMm/1000;                         // [m]
+  const lenM=(p.length||0)/1000;                 // długość 1 szt [m]
+  const totalLenM=lenM*(p.count||0);             // łączna długość [mb]
+  const areaM2=devM*lenM*(p.count||0);           // pole blachy [m²]
+  const sheetArea=((p.sheetW||1000)/1000)*((p.sheetL||2000)/1000); // pole 1 arkusza [m²]
+  const sheetsNeeded=sheetArea>0?Math.ceil(areaM2/sheetArea*1.1):0; // +10% odpad
+  const sheetCost=sheetsNeeded*(p.sheetPrice||0);
+  const bendsTotal=(p.bendsPer||0)*(p.count||0);
+  const cutsTotal=(p.cutsPer||0)*(p.count||0);
+  const bendCost=bendsTotal*(p.bendCost||0);
+  const cutCost=cutsTotal*(p.cutCost||0);
+  const laborCost=(p.laborPer||0)*(p.count||0);
+  const total=sheetCost+bendCost+cutCost+laborCost;
+  return{devMm,devM,totalLenM,areaM2,sheetArea,sheetsNeeded,sheetCost,bendsTotal,cutsTotal,bendCost,cutCost,laborCost,total};
+}
+
+function renderParapets(){
+  const c=document.getElementById('parapetsContainer');if(!c)return;
+  if(!parapets.length){c.innerHTML='<div style="font-size:.73rem;color:var(--mut);text-align:center;padding:18px">Brak parapetów. Kliknij "+ Dodaj parapet".</div>';renderParapetsSummary();return;}
+  c.innerHTML=parapets.map((p,i)=>{
+    const cc=parapetCalc(p);
+    return`
+    <div class="sub-row">
+      <button class="sub-del" onclick="removeParapet(${i})">✕</button>
+      <div class="sub-title">Parapet #${i+1}</div>
+      <div class="fg fg2">
+        <div class="ig"><label>Nazwa</label><input type="text" value="${p.name}" oninput="updParapet(${i},'name',this.value)"></div>
+        <div class="ig"><label>Materiał blachy</label>
+          <select onchange="updParapetMaterial(${i},this.value)">
+            ${Object.entries(SHEET_TYPES).map(([k,v])=>`<option value="${k}" ${p.material===k?'selected':''}>${v.name}</option>`).join('')}
+          </select>
+        </div>
+        <div class="ig"><label>Ilość (szt.)</label><input type="number" value="${p.count}" min="1" oninput="updParapet(${i},'count',+this.value)"></div>
+        <div class="ig"><label>Szerokość parapetu (mm)</label><input type="number" value="${p.width}" min="100" max="800" oninput="updParapet(${i},'width',+this.value)"></div>
+        <div class="ig"><label>Długość parapetu (mm)</label><input type="number" value="${p.length}" min="200" oninput="updParapet(${i},'length',+this.value)"></div>
+        <div class="ig"><label>Zagięcia obróbcze (mm/str.)</label><input type="number" value="${p.bend}" min="0" max="200" oninput="updParapet(${i},'bend',+this.value)"><span class="hint">dodawane do rozwinięcia</span></div>
+      </div>
+      <div style="margin-top:9px;padding-top:8px;border-top:1px dashed var(--brd)">
+        <div style="font-size:.62rem;color:var(--acc2);font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px">Arkusz blachy</div>
+        <div class="fg fg2">
+          <div class="ig"><label>Wymiar arkusza — szer. (mm)</label><input type="number" value="${p.sheetW}" min="100" oninput="updParapet(${i},'sheetW',+this.value)"></div>
+          <div class="ig"><label>Wymiar arkusza — dł. (mm)</label><input type="number" value="${p.sheetL}" min="100" oninput="updParapet(${i},'sheetL',+this.value)"></div>
+          <div class="ig"><label>Cena arkusza (zł/szt.)</label><input type="number" value="${p.sheetPrice}" min="0" step=".5" oninput="updParapet(${i},'sheetPrice',+this.value)"></div>
+        </div>
+      </div>
+      <div style="margin-top:9px;padding-top:8px;border-top:1px dashed var(--brd)">
+        <div style="font-size:.62rem;color:var(--acc2);font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px">Gięcia i cięcia</div>
+        <div class="fg fg2">
+          <div class="ig"><label>Gięć / szt.</label><input type="number" value="${p.bendsPer}" min="0" oninput="updParapet(${i},'bendsPer',+this.value)"></div>
+          <div class="ig"><label>Koszt 1 gięcia (zł)</label><input type="number" value="${p.bendCost}" min="0" step=".5" oninput="updParapet(${i},'bendCost',+this.value)"></div>
+          <div class="ig"><label>Cięć / szt.</label><input type="number" value="${p.cutsPer}" min="0" oninput="updParapet(${i},'cutsPer',+this.value)"></div>
+          <div class="ig"><label>Koszt 1 cięcia (zł)</label><input type="number" value="${p.cutCost}" min="0" step=".5" oninput="updParapet(${i},'cutCost',+this.value)"></div>
+          <div class="ig"><label>Robocizna montaż (zł/szt.)</label><input type="number" value="${p.laborPer}" min="0" step=".5" oninput="updParapet(${i},'laborPer',+this.value)"></div>
+        </div>
+      </div>
+      <div style="margin-top:9px;background:var(--card);border-radius:8px;padding:8px 10px;font-size:.68rem;line-height:1.7">
+        <div style="display:flex;justify-content:space-between"><span style="color:var(--mut)">Rozwinięcie szer. (${p.width}+2×${p.bend})</span><b>${cc.devMm} mm</b></div>
+        <div style="display:flex;justify-content:space-between"><span style="color:var(--mut)">Pole blachy</span><b>${cc.areaM2.toFixed(2)} m²</b></div>
+        <div style="display:flex;justify-content:space-between"><span style="color:var(--mut)">Arkusze (${cc.sheetArea.toFixed(2)} m²/ark + 10% odpad)</span><b style="color:var(--acc2)">${cc.sheetsNeeded} ark.</b></div>
+        <div style="display:flex;justify-content:space-between"><span style="color:var(--mut)">Koszt blachy</span><b>${pln(cc.sheetCost)}</b></div>
+        <div style="display:flex;justify-content:space-between"><span style="color:var(--mut)">Gięcia (${cc.bendsTotal}×) + cięcia (${cc.cutsTotal}×)</span><b>${pln(cc.bendCost+cc.cutCost)}</b></div>
+        <div style="display:flex;justify-content:space-between"><span style="color:var(--mut)">Robocizna montaż</span><b>${pln(cc.laborCost)}</b></div>
+        <div style="display:flex;justify-content:space-between;margin-top:3px;padding-top:3px;border-top:1px solid var(--brd)"><span style="color:var(--txt);font-weight:600">Razem parapet</span><b style="color:var(--grn)">${pln(cc.total)}</b></div>
+      </div>
+    </div>`;
+  }).join('');
+  renderParapetsSummary();
+}
+function updParapet(i,k,v){parapets[i][k]=v;renderParapets();calc();}
+function updParapetMaterial(i,v){
+  parapets[i].material=v;
+  // auto-uzupełnij cenę arkusza
+  if(SHEET_TYPES[v])parapets[i].sheetPrice=SHEET_TYPES[v].sheetPrice;
+  renderParapets();calc();
+}
+function removeParapet(i){parapets.splice(i,1);renderParapets();calc();}
+function renderParapetsSummary(){
+  const el=document.getElementById('parapetsSummary');if(!el)return;
+  if(!parapets.length){el.innerHTML='<div style="font-size:.71rem;color:var(--mut)">Brak parapetów.</div>';return;}
+  let sheets=0,bends=0,cuts=0,total=0,lenM=0;
+  parapets.forEach(p=>{const cc=parapetCalc(p);sheets+=cc.sheetsNeeded;bends+=cc.bendsTotal;cuts+=cc.cutsTotal;total+=cc.total;lenM+=cc.totalLenM;});
+  el.innerHTML=`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(95px,1fr));gap:10px">
+    <div><div style="font-size:.6rem;color:var(--mut)">Typy</div><div style="font-family:var(--font-head);font-size:1.1rem;color:var(--acc2)">${parapets.length}</div></div>
+    <div><div style="font-size:.6rem;color:var(--mut)">Długość</div><div style="font-family:var(--font-head);font-size:1.1rem;color:var(--acc2)">${lenM.toFixed(1)} mb</div></div>
+    <div><div style="font-size:.6rem;color:var(--mut)">Arkusze</div><div style="font-family:var(--font-head);font-size:1.1rem;color:var(--acc2)">${sheets}</div></div>
+    <div><div style="font-size:.6rem;color:var(--mut)">Gięcia</div><div style="font-family:var(--font-head);font-size:1.1rem;color:var(--acc2)">${bends}</div></div>
+    <div><div style="font-size:.6rem;color:var(--mut)">Cięcia</div><div style="font-family:var(--font-head);font-size:1.1rem;color:var(--acc2)">${cuts}</div></div>
+    <div><div style="font-size:.6rem;color:var(--mut)">Koszt</div><div style="font-family:var(--font-head);font-size:1.1rem;color:var(--grn)">${pln(total)}</div></div>
+  </div>`;
+}
+function getParapetsCost(){return parapets.reduce((s,p)=>parapetCalc(p).total+s,0);}
+
+// ════════════ EXTRAS ════════════
+function buildExtras(){
+  const c=document.getElementById('extrasContainer');if(!c)return;
+  EXTRAS_DEF.forEach(e=>{
+    const d=document.createElement('div');d.className='chk-row';d.id='exrow_'+e.id;
+    d.innerHTML=`<input type="checkbox" id="ext_${e.id}" onchange="toggleExtra('${e.id}')">
+      <div class="chk-body"><div class="chk-title">${e.lbl}</div><div class="chk-desc">${e.hint}</div>
+        <div class="chk-extra" id="exinp_${e.id}"><div class="fg fg2" style="margin-top:6px">
+          <div class="ig"><label>Ilość (${e.unit})</label><input type="number" id="ext_qty_${e.id}" value="${e.qDef}" min="0" oninput="calcExtras()"></div>
+          <div class="ig"><label>Cena (zł/${e.unit})</label><input type="number" id="ext_p_${e.id}" value="${e.pDef}" min="0" step=".5" oninput="calcExtras()"></div>
+        </div></div>
+      </div><span class="chk-cost" id="ext_cost_${e.id}">—</span>`;
+    c.appendChild(d);
+  });
+  calcExtras();
+}
+function toggleExtra(id){
+  const on=document.getElementById('ext_'+id)?.checked;
+  document.getElementById('exrow_'+id)?.classList.toggle('active',on);
+  calcExtras();
+}
+function calcExtras(){
+  let t=0;
+  EXTRAS_DEF.forEach(e=>{
+    const on=document.getElementById('ext_'+e.id)?.checked;
+    const q=parseFloat(document.getElementById('ext_qty_'+e.id)?.value)||0;
+    const p=parseFloat(document.getElementById('ext_p_'+e.id)?.value)||0;
+    const c=on?q*p:0;t+=c;
+    const el=document.getElementById('ext_cost_'+e.id);if(el)el.textContent=on?pln(c):'—';
+  });
+  const s=document.getElementById('extrasSummary');
+  if(s)s.innerHTML=`<div style="font-size:1rem;font-weight:700;color:var(--acc2)">${pln(t)}</div><div style="font-size:.66rem;color:var(--mut);margin-top:3px">Zaznaczone prace</div>`;
+  calc();return t;
+}
+function getExtrasCost(){
+  return EXTRAS_DEF.reduce((s,e)=>{
+    const on=document.getElementById('ext_'+e.id)?.checked;
+    const q=parseFloat(document.getElementById('ext_qty_'+e.id)?.value)||0;
+    const p=parseFloat(document.getElementById('ext_p_'+e.id)?.value)||0;
+    return s+(on?q*p:0);
+  },0);
+}
+
+// ════════════ CUSTOM ITEMS ════════════
+function addCustom(tab,d=null){
+  const item=d||{id:Date.now(),name:'',qty:1,unit:'szt.',price:0,enabled:true};
+  if(!d)customItems[tab].push(item);
+  renderCustom(tab);calc();
+}
+function renderCustom(tab){
+  const c=document.getElementById('custom-'+tab);if(!c)return;
+  // datalist najczęstszych pozycji (raz globalnie)
+  if(!document.getElementById('common-items-list')&&typeof COMMON_ITEMS!=='undefined'){
+    const dl=document.createElement('datalist');
+    dl.id='common-items-list';
+    dl.innerHTML=COMMON_ITEMS.map(x=>`<option value="${x}">`).join('');
+    document.body.appendChild(dl);
+  }
+  if(!customItems[tab].length){c.innerHTML='<div style="font-size:.69rem;color:var(--mut);padding:4px 0">Brak własnych pozycji.</div>';return;}
+  c.innerHTML=customItems[tab].map((it,i)=>`
+    <div class="sub-row">
+      <button class="sub-del" onclick="removeCustom('${tab}',${i})">✕</button>
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+        <input type="checkbox" ${it.enabled?'checked':''} onchange="updCustom('${tab}',${i},'enabled',this.checked)" style="width:17px;height:17px;accent-color:var(--acc)">
+        <span style="font-size:.72rem;font-weight:600;color:var(--acc2)">Własna pozycja #${i+1}</span>
+        <span style="font-size:.72rem;color:var(--grn);margin-left:auto;font-weight:700">${it.enabled?pln(it.qty*it.price):'wyłączona'}</span>
+      </div>
+      <div class="fg fg2">
+        <div class="ig"><label>Nazwa pozycji</label><input type="text" list="common-items-list" value="${it.name}" placeholder="wybierz z listy lub wpisz…" oninput="updCustom('${tab}',${i},'name',this.value)"></div>
+        <div class="ig"><label>Jednostka</label>
+          <select onchange="updCustom('${tab}',${i},'unit',this.value)">
+            <option value="szt." ${it.unit==='szt.'?'selected':''}>szt.</option>
+            <option value="mb" ${it.unit==='mb'?'selected':''}>metr bieżący (mb)</option>
+            <option value="m²" ${it.unit==='m²'?'selected':''}>metr kwadratowy (m²)</option>
+            <option value="m³" ${it.unit==='m³'?'selected':''}>metr sześcienny (m³)</option>
+            <option value="kg" ${it.unit==='kg'?'selected':''}>kg</option>
+            <option value="l" ${it.unit==='l'?'selected':''}>litr</option>
+            <option value="worek" ${it.unit==='worek'?'selected':''}>worek</option>
+            <option value="ark" ${it.unit==='ark'?'selected':''}>arkusz</option>
+            <option value="kpl" ${it.unit==='kpl'?'selected':''}>komplet</option>
+            <option value="rbg" ${it.unit==='rbg'?'selected':''}>roboczogodzina</option>
+          </select>
+        </div>
+        <div class="ig"><label>Ilość</label><input type="number" value="${it.qty}" min="0" step="0.01" oninput="updCustom('${tab}',${i},'qty',+this.value)"></div>
+        <div class="ig"><label>Cena jedn. (zł/${it.unit})</label><input type="number" value="${it.price}" min="0" step="0.01" oninput="updCustom('${tab}',${i},'price',+this.value)"></div>
+      </div>
+    </div>`).join('');
+}
+function updCustom(tab,i,k,v){customItems[tab][i][k]=v;renderCustom(tab);calc();}
+function removeCustom(tab,i){customItems[tab].splice(i,1);renderCustom(tab);calc();}
+function getCustomCost(){
+  let t=0;
+  CUSTOM_TABS.forEach(tab=>customItems[tab].forEach(it=>{if(it.enabled)t+=it.qty*it.price;}));
+  return t;
+}
+function getAllCustomItems(){
+  const out=[];
+  CUSTOM_TABS.forEach(tab=>customItems[tab].forEach(it=>{if(it.enabled&&it.name)out.push({...it,tab});}));
+  return out;
+}
+
+// ════════════ PRICES GRID ════════════
+function buildPricesGrid(){
+  const g=document.getElementById('pricesGrid');if(!g)return;
+  g.innerHTML='';
+  PRICE_DEFS.forEach(p=>{
+    const d=document.createElement('div');d.className='ig';
+    d.innerHTML=`<label>${p.lbl}</label><input type="number" id="${p.id}" value="${p.def}" min="0" step=".01" oninput="calc()">${p.hint?`<span class="hint">${p.hint}</span>`:''}`;
+    g.appendChild(d);
+  });
+}
+
+// ════════════ SOURCES ════════════
+function addSource(type){
+  if(type==='file'){document.getElementById('fileInput').click();return;}
+  priceSources.push({id:Date.now(),type,url:''});
+  renderSources();
+}
+function renderSources(){
+  const c=document.getElementById('sourcesContainer');if(!c)return;
+  if(!priceSources.length){c.innerHTML='<div style="font-size:.68rem;color:var(--mut);padding:5px 0">Brak własnych źródeł. Domyślne: mega1000.pl, styro24.pl, Castorama.</div>';return;}
+  c.innerHTML=priceSources.map((s,i)=>`
+    <div class="src-pill">
+      <span class="src-badge" style="background:${s.type==='url'?'rgba(91,156,246,.2)':'rgba(62,207,142,.2)'};color:${s.type==='url'?'var(--blu)':'var(--grn)'}">${s.type==='url'?'URL':'PLIK'}</span>
+      <input type="text" value="${s.url}" placeholder="${s.type==='url'?'https://hurtownia.pl':'nazwa pliku'}" oninput="priceSources[${i}].url=this.value">
+      <button class="btn sm" onclick="priceSources.splice(${i},1);renderSources()">✕</button>
+    </div>`).join('');
+}
+function parseCSVFile(e){
+  const f=e.target.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=ev=>{
+    const lines=ev.target.result.split('\n').filter(l=>l.trim());
+    const data=lines.slice(1).map(l=>{const c=l.split(';');return{name:c[0]?.trim(),price:parseFloat((c[1]||'0').replace(',','.'))||0,unit:c[2]?.trim()||''};});
+    priceSources.push({id:Date.now(),type:'file',url:f.name,data});
+    renderSources();
+    alert(`Wgrano: ${f.name} (${data.length} pozycji).`);
+  };
+  r.readAsText(f,'UTF-8');e.target.value='';
+}
+
+// ════════════ MAIN CALC ════════════
+function calc(){
+  // Walidacja pól wejściowych
+  const issues=validateInputs();
+  const vb=document.getElementById('validation-banner');
+  if(vb){
+    if(issues.length){
+      vb.classList.add('show');
+      const uniq=[...new Set(issues)].slice(0,3);
+      vb.innerHTML=`<span>⚠</span><span>Sprawdź pola: ${uniq.join(', ')}${issues.length>3?' i inne…':''}</span>`;
+    }else{
+      vb.classList.remove('show');
+    }
+  }
+  const area=gv('area')||350,waste=gv('waste')/100;
+  const lambda=parseFloat(gs('epsType'))||0.033,wallU0=gv('wallU0')||0.45;
+  const plasterKg=parseFloat(gs('plasterType'))||3.2,paintRate=parseFloat(gs('paintType'))||0;
+  const primerRate=gv('primerRate')||0.15,primerSubRate=parseFloat(gs('primerSubType'))||0.15;
+  const bondRate=parseFloat(gs('bondType'))||0;
+  const perim=gv('perim')||75,winPerim=gv('winPerim')||120;
+  const flashMb=gv('flashMb')||0,dilMb=gv('dilMb')||0,anch=gv('anchPerM2')||6;
+  const foilCount=gv('foilCount')||0;
+  const tapeWin=gv('tapeWin')||0,tapeExp=gv('tapeExp')||0,tapeElew=gv('tapeElew')||0,tapeMal=gv('tapeMal')||0;
+  const winStrip=parseFloat(gs('winStripType'))||0;
+  const cornerMult=CORNER_MULT[gs('cornerType')]||1.0;
+  const aW=area*(1+waste);
+
+  // quantities
+  const adhesive=area*4, meshReinf=area*5.5, meshM2=aW;
+  const plasterTot=area*plasterKg, primerL=area*primerRate;
+  const paintL=paintRate>0?area*paintRate:0;
+  const starters=Math.ceil(perim/2), cornersMb=winPerim;
+  const anchTotal=Math.ceil(area*anch);
+  const capTotal=gs('capType')!=='0'?anchTotal:0;
+  const primerSubL=primerSubRate>0?area*primerSubRate:0;
+  const bondTot=bondRate>0?area*bondRate:0;
+  const winStripMb=winStrip>0?winPerim:0;
+  const foamTotalCost=foamItems.reduce((s,f)=>s+f.count*(FOAM_TYPES[f.type]?.price||14),0);
+  const foamTotalCount=foamItems.reduce((s,f)=>s+f.count,0);
+
+  // prices (with shop multiplier)
+  const pEps=shopPrice('p_eps'),pAnc=shopPrice('p_anchor'),pCap=shopPrice('p_cap');
+  const pAdh=shopPrice('p_adhesive'),pMK=shopPrice('p_meshkg'),pM=shopPrice('p_mesh');
+  const pPl=shopPrice('p_plaster'),pPr=shopPrice('p_primer'),pPa=shopPrice('p_paint');
+  const pSt=shopPrice('p_starter'),pCo=shopPrice('p_corner')*cornerMult,pWS=shopPrice('p_winstrip');
+  const pFl=shopPrice('p_flash'),pDi=shopPrice('p_dil'),pFoil=shopPrice('p_foil');
+  const pTW=shopPrice('p_tapew'),pTE=shopPrice('p_tapee'),pTEl=shopPrice('p_tapeelew'),pTM=shopPrice('p_tapemal');
+  const pPrSub=shopPrice('p_primsub'),pBond=shopPrice('p_bond'),pLab=gv('p_labor')||80;
+
+  // rusztowanie
+  const ruszW=gv('ruszW')||6,ruszP=gv('ruszP')||8,ruszMont=gv('ruszM')||12,ruszSiatka=gv('ruszS')||4;
+  const ruszArea=area*1.18;
+  const ruszRaw=ruszArea*ruszP*(ruszW/4.33)+ruszArea*ruszMont*2+ruszArea*ruszSiatka;
+  const ruszEnabled=document.getElementById('rusz-toggle')?.checked!==false;
+  const ruszTotal=ruszEnabled?ruszRaw:0;
+  // sync both toggles
+  const rt2=document.getElementById('rusz-toggle2');if(rt2)rt2.checked=ruszEnabled;
+  const rtcost=document.getElementById('rusz-toggle-cost');if(rtcost)rtcost.textContent=ruszEnabled?pln(ruszRaw):'wyłączone';
+  const rtcost2=document.getElementById('rusz-toggle-cost2');if(rtcost2)rtcost2.textContent=ruszEnabled?pln(ruszRaw):'wyłączone';
+
+  const costShared=adhesive*pAdh+meshReinf*pMK+meshM2*pM+plasterTot*pPl+primerL*pPr+paintL*pPa+
+    starters*pSt+cornersMb*pCo+winStripMb*pWS+flashMb*pFl+dilMb*pDi+anchTotal*pAnc+capTotal*pCap+
+    foilCount*pFoil+tapeWin*pTW+tapeExp*pTE+tapeElew*pTEl+tapeMal*pTM+
+    primerSubL*pPrSub+bondTot*pBond+foamTotalCost;
+  const laborCost=area*pLab;
+  const extrasCost=getExtrasCost();
+  const parCost=getParapetsCost();
+  const customCost=getCustomCost();
+  const selCostEPS=aW*selectedVariant*pEps;
+  const selTotal=selCostEPS+costShared+parCost+extrasCost+customCost+ruszTotal+laborCost;
+
+  // TOPBAR
+  document.getElementById('chip-total-val').textContent=pln(selTotal);
+  document.getElementById('chip-eps-val').textContent=pln(selCostEPS);
+  document.getElementById('chip-mat-val').textContent=pln(costShared+parCost+customCost);
+  document.getElementById('chip-labor-val').textContent=pln(laborCost);
+  document.getElementById('chip-var-val').textContent=selectedVariant+' cm';
+  document.getElementById('chip-shop-val').textContent=gs('mainShop')||'—';
+
+  // CARDS
+  const cc=document.getElementById('cardsContainer');
+  if(cc){
+    cc.innerHTML='';
+    THICK.forEach(t=>{
+      const u=calcU(t/100,lambda,wallU0),cEPS=aW*t*pEps,rec=isRec(t),col=uColor(u);
+      const div=document.createElement('div');
+      div.className='vc'+(rec?' rec':'')+(t===selectedVariant?' sel':'');
+      div.onclick=()=>{selectedVariant=t;calc();};
+      div.innerHTML=`<div class="vc-sel-badge">✓ WYBRANY</div>
+        <div class="vt">${t}<small> cm</small></div>
+        <div class="vn">λ=${lambda.toFixed(3)} · U₀=${wallU0.toFixed(2)}</div>
+        <div>
+          <div class="vr"><span class="vrl">Płyty EPS</span><span class="vrv hl">${fmt(aW,1)} m²</span></div>
+          <div class="vr"><span class="vrl">EPS m³</span><span class="vrv">${fmt(aW*t/100,2)}</span></div>
+          <div class="vr"><span class="vrl">Łączniki</span><span class="vrv">${fmt(anchTotal)}</span></div>
+          <div class="vr"><span class="vrl">Klej</span><span class="vrv">${fmt(adhesive)} kg</span></div>
+          <div class="vr"><span class="vrl">Koszt EPS</span><span class="vrv g">${pln(cEPS)}</span></div>
+        </div>
+        <div class="ubar">
+          <div class="ubl"><span>U</span><span style="color:${col};font-weight:700">${u.toFixed(3)} ${u<=0.20?'✓':'✗'}WT2021</span></div>
+          <div class="ubt"><div class="ubf" style="width:${uPct(u)}%;background:linear-gradient(90deg,${col}55,${col})"></div></div>
+        </div>`;
+      cc.appendChild(div);
+    });
+  }
+
+  // TABLE
+  const tb=document.getElementById('tableBody');
+  if(tb){
+    tb.innerHTML='';
+    THICK.forEach(t=>{
+      const u=calcU(t/100,lambda,wallU0),col=uColor(u),cEPS=aW*t*pEps,rec=isRec(t);
+      const tr=document.createElement('tr');
+      if(t===selectedVariant)tr.style.background='rgba(232,84,26,.07)';
+      else if(rec)tr.className='rr';
+      tr.innerHTML=`<td><strong>${t} cm</strong></td><td>${fmt(aW,1)}</td><td>${fmt(aW*t/100,2)}</td>
+        <td>${fmt(anchTotal)}</td><td>${fmt(adhesive)}</td><td>${fmt(meshReinf)}</td><td>${fmt(meshM2,1)}</td>
+        <td style="color:${col};font-weight:700">${u.toFixed(3)}</td><td style="color:var(--grn)">${pln(cEPS)}</td>
+        <td><span class="badge ${rec?'b-acc':'b-mut'}">${t===selectedVariant?'✓ WYBRANY':rec?'★':'std'}</span></td>`;
+      tb.appendChild(tr);
+    });
+  }
+
+  // MATERIALS with links
+  const ms=document.getElementById('materialsSection');
+  if(ms){
+    const capName={eps_bialy:'styropianowa biała',eps_grafit:'styropianowa grafitowa',welna:'z wełny mineralnej'};
+    const rows=[
+      {n:'Płyty EPS',d:`λ=${lambda.toFixed(3)} — ${selectedVariant} cm`,q:`${fmt(aW,1)} m²`,c:pln(selCostEPS)},
+      {n:'Masa klejąca do EPS',d:'~4 kg/m² — metoda obwod.-punkt.',q:`${fmt(adhesive)} kg`,c:pln(adhesive*pAdh)},
+      {n:'Masa zbrojąca',d:'~5,5 kg/m² — do wtapiania siatki',q:`${fmt(meshReinf)} kg`,c:pln(meshReinf*pMK)},
+      {n:'Siatka zbrojąca 145g',d:'zakład min. 10 cm, z naddatkiem',q:`${fmt(meshM2,1)} m²`,c:pln(meshM2*pM)},
+      {n:'Łączniki mechaniczne',d:`${anch} szt./m² · ${gs('anchType')}`,q:`${fmt(anchTotal)} szt.`,c:pln(anchTotal*pAnc)},
+      capTotal>0?{n:'Zaślepki łączników',d:`${capName[gs('capType')]} · Ø${gs('capDia')}mm`,q:`${fmt(capTotal)} szt.`,c:pln(capTotal*pCap)}:null,
+      {n:'Tynk elewacyjny',d:gs('plasterType').split('(')[0].trim(),q:`${fmt(plasterTot)} kg`,c:pln(plasterTot*pPl)},
+      {n:'Grunt pod tynk',d:`${primerRate} l/m²`,q:`${fmt(primerL,1)} l`,c:pln(primerL*pPr)},
+      primerSubL>0?{n:'Grunt podłoża',d:`${primerSubRate} l/m²`,q:`${fmt(primerSubL,1)} l`,c:pln(primerSubL*pPrSub)}:null,
+      bondTot>0?{n:'Masa sczepna',d:`${bondRate} kg/m²`,q:`${fmt(bondTot,1)}`,c:pln(bondTot*pBond)}:null,
+      paintL>0?{n:'Farba elewacyjna',d:`${paintRate} l/m²`,q:`${fmt(paintL,1)} l`,c:pln(paintL*pPa)}:null,
+      {n:'Listwa startowa Al',d:`obwód budynku ${perim} mb`,q:`${starters} szt.`,c:pln(starters*pSt)},
+      {n:'Narożniki',d:gs('cornerType').replace(/_/g,' '),q:`${fmt(cornersMb)} mb`,c:pln(cornersMb*pCo)},
+      winStripMb>0?{n:'Listwa przyokienna',d:'z uszczelką',q:`${fmt(winStripMb)} mb`,c:pln(winStripMb*pWS)}:null,
+      flashMb>0?{n:'Obróbki blacharskie',d:'ogniomury, attyki',q:`${flashMb} mb`,c:pln(flashMb*pFl)}:null,
+      dilMb>0?{n:'Profile dylatacyjne',d:'szczeliny dylatacyjne',q:`${dilMb} mb`,c:pln(dilMb*pDi)}:null,
+      foilCount>0?{n:'Folie ochronne na okna',d:'podczas tynkowania',q:`${foilCount} szt.`,c:pln(foilCount*pFoil)}:null,
+      tapeWin>0?{n:'Taśma uszczelniająca okienna',d:'niebieska/pomarańcz.',q:`${tapeWin} mb`,c:pln(tapeWin*pTW)}:null,
+      tapeExp>0?{n:'Taśma rozprężna',d:'pod parapet, narożniki',q:`${tapeExp} mb`,c:pln(tapeExp*pTE)}:null,
+      tapeElew>0?{n:'Taśma elewacyjna ochronna',d:'krawędzie EPS',q:`${tapeElew} mb`,c:pln(tapeElew*pTEl)}:null,
+      tapeMal>0?{n:'Taśma malarska',d:'tynkowanie i malowanie',q:`${tapeMal} mb`,c:pln(tapeMal*pTM)}:null,
+      foamTotalCount>0?{n:'Pianka montażowa',d:foamItems.map(f=>FOAM_TYPES[f.type]?.name.split('(')[0]).join(', '),q:`${foamTotalCount} szt.`,c:pln(foamTotalCost)}:null,
+      parapets.length?{n:`Parapety (${parapets.length} typy)`,d:parapets.map(p=>p.name).join(', '),q:`${parapets.reduce((s,p)=>p.count+s,0)} szt.`,c:pln(parCost)}:null,
+      ...getAllCustomItems().map(it=>({n:'◆ '+it.name,d:`własna pozycja`,q:`${fmt(it.qty,2)} ${it.unit}`,c:pln(it.qty*it.price)})),
+    ].filter(Boolean);
+    ms.innerHTML=`<div class="card"><div class="mgrid">${rows.map(r=>`<div class="mi"><h4>${r.n}</h4><p>${r.d}</p><div class="mq">${r.q}</div><div class="mc">${r.c?'≈ '+r.c:'wg wariantu'}</div></div>`).join('')}</div></div>`;
+  }
+
+  // COST
+  const cs=document.getElementById('costSection');
+  if(cs){
+    cs.innerHTML=`<div class="cost-box"><div class="cost-main">
+      <div>
+        <div style="font-size:.61rem;color:var(--mut);text-transform:uppercase;letter-spacing:.08em;margin-bottom:3px">EPS ${selectedVariant} cm · ${gs('mainShop')}</div>
+        <div class="cost-total">${pln(selTotal)}</div>
+        <div class="cost-sub">≈ ${pln(selTotal/area)} / m²</div>
+      </div>
+      <div class="cost-lines">
+        <div class="cl"><span>Styropian EPS ${selectedVariant} cm</span><span>${pln(selCostEPS)}</span></div>
+        <div class="cl"><span>Pozostałe materiały</span><span>${pln(costShared)}</span></div>
+        <div class="cl"><span>Parapety</span><span>${pln(parCost)}</span></div>
+        <div class="cl"><span>Prace dodatkowe</span><span>${pln(extrasCost)}</span></div>
+        <div class="cl"><span>Własne pozycje</span><span>${pln(customCost)}</span></div>
+        <div class="cl"><span>Rusztowanie</span><span>${pln(ruszTotal)}</span></div>
+        <div class="cl"><span>Robocizna</span><span>${pln(laborCost)}</span></div>
+        <div class="cl"><span>RAZEM netto</span><span>${pln(selTotal)}</span></div>
+      </div>
+    </div></div>`;
+  }
+
+  // COST TABLE
+  const ctb=document.getElementById('costTableBody');
+  if(ctb){
+    ctb.innerHTML='';
+    THICK.forEach(t=>{
+      const cEPS=aW*t*pEps;
+      const total=cEPS+costShared+parCost+extrasCost+customCost+ruszTotal+laborCost;
+      const tr=document.createElement('tr');
+      if(t===selectedVariant)tr.style.background='rgba(232,84,26,.07)';
+      else if(isRec(t))tr.className='rr';
+      tr.innerHTML=`<td><strong>${t} cm</strong></td><td style="color:var(--acc2)">${pln(cEPS)}</td>
+        <td>${pln(costShared)}</td><td>${pln(extrasCost+parCost+customCost)}</td>
+        <td>${pln(ruszTotal)}</td><td>${pln(laborCost)}</td>
+        <td style="color:var(--grn);font-weight:700">${pln(total)}</td><td>${pln(total/area)}</td>`;
+      ctb.appendChild(tr);
+    });
+  }
+
+  // RUSZ
+  const re=document.getElementById('ruszStats');
+  if(re){
+    const dz=ruszArea*ruszP*(ruszW/4.33),mo=ruszArea*ruszMont*2,si=ruszArea*ruszSiatka;
+    re.innerHTML=`
+      <div class="rst"><div class="lbl">Pow. rusztowania</div><div class="val">${fmt(ruszArea,0)} m²</div></div>
+      <div class="rst"><div class="lbl">Dzierżawa</div><div class="val">${pln(dz)}</div></div>
+      <div class="rst"><div class="lbl">Montaż+demontaż</div><div class="val">${pln(mo)}</div></div>
+      <div class="rst"><div class="lbl">Siatka ochronna</div><div class="val">${pln(si)}</div></div>
+      <div class="rst" style="border-color:var(--acc)"><div class="lbl">ŁĄCZNIE</div><div class="val" style="color:var(--acc)">${pln(ruszTotal)}</div></div>`;
+  }
+
+  buildWycenaRows();
+  autoSave();
+}
+
+// ════════════ WYCENA — SECTIONED ════════════
+function buildWycenaRows(){
+  const area=gv('area')||350,waste=gv('waste')/100,lambda=parseFloat(gs('epsType'))||0.033;
+  const aW=area*(1+waste),t=selectedVariant;
+  const plasterKg=parseFloat(gs('plasterType'))||3.2,paintRate=parseFloat(gs('paintType'))||0;
+  const primerRate=gv('primerRate')||0.15,primerSubRate=parseFloat(gs('primerSubType'))||0.15;
+  const bondRate=parseFloat(gs('bondType'))||0;
+  const perim=gv('perim')||75,winPerim=gv('winPerim')||120,flashMb=gv('flashMb')||0,dilMb=gv('dilMb')||0;
+  const anch=gv('anchPerM2')||6,foilCount=gv('foilCount')||0;
+  const tapeWin=gv('tapeWin')||0,tapeExp=gv('tapeExp')||0,tapeElew=gv('tapeElew')||0,tapeMal=gv('tapeMal')||0;
+  const winStrip=parseFloat(gs('winStripType'))||0,cornerMult=CORNER_MULT[gs('cornerType')]||1;
+  const anchTotal=Math.ceil(area*anch);
+  const capTotal=gs('capType')!=='0'?anchTotal:0;
+  const ruszArea=area*1.18;
+  const ruszRaw=ruszArea*(gv('ruszP')||8)*((gv('ruszW')||6)/4.33)+ruszArea*(gv('ruszM')||12)*2+ruszArea*(gv('ruszS')||4);
+  const ruszEnabled=document.getElementById('rusz-toggle')?.checked!==false;
+  const shop=gs('mainShop')||'reczne';
+
+  const mkRow=(name,unit,qty,baseId,extraMult,section,desc)=>{
+    let price;
+    if(typeof baseId==='number')price=baseId;
+    else{price=gv(baseId)*(shop==='reczne'?1:(SHOP_MULT[shop]||1));}
+    if(extraMult&&typeof extraMult==='number')price*=extraMult;
+    return{name,unit,qty:+(+qty).toFixed(2),price:+price.toFixed(2),shop,section:section||'eps',desc:desc||''};
+  };
+
+  const secEPS=[
+    mkRow(`Styropian EPS ${t} cm (λ=${lambda.toFixed(3)} W/mK)`,'m²',aW,'p_eps',t,'eps',`Płyty izolacyjne z naddatkiem ${gv('waste')||5}% — łącznie ${fmt(aW,1)} m²`),
+  ];
+  const secKleje=[
+    mkRow('Masa klejąca do styropianu','kg',area*4,'p_adhesive',null,'kleje','Klejenie płyt EPS — metoda obwodowo-punktowa, ~4 kg/m² (~40% pokrycia)'),
+    mkRow('Masa szpachlowa zbrojąca','kg',area*5.5,'p_meshkg',null,'kleje','Warstwa bazowa z siatką zbrojącą — ~5,5 kg/m²'),
+    mkRow('Siatka zbrojąca 145 g/m²','m²',aW,'p_mesh',null,'kleje',`Z zakładem min. 10 cm na połączeniach — z naddatkiem ${fmt(aW,1)} m²`),
+    ...(bondRate>0?[mkRow('Masa sczepna / preparat szczepny','kg',area*bondRate,'p_bond',null,'kleje',`Dla podłoży o słabej przyczepności — ${bondRate} kg/m²`)]:[]),
+  ];
+  const secTynk=[
+    mkRow(`Tynk elewacyjny — ${gs('plasterType').split('(')[0].trim()}`,'kg',area*plasterKg,'p_plaster',null,'tynk',`Warstwa wykończeniowa, zużycie ${plasterKg} kg/m²`),
+    mkRow('Grunt pod tynk elewacyjny','l',area*primerRate,'p_primer',null,'tynk',`Gruntowanie podłoża przed tynkiem — ${primerRate} l/m²`),
+    ...(primerSubRate>0?[mkRow('Grunt głębokopenetrujący do podłoża','l',area*primerSubRate,'p_primsub',null,'tynk',`Gruntowanie ściany nośnej — ${primerSubRate} l/m²`)]:[]),
+    ...(paintRate>0?[mkRow(`Farba elewacyjna — ${gs('paintType').split('(')[0].trim()}`,'l',area*paintRate,'p_paint',null,'tynk',`Warstwa malarska — ${paintRate} l/m²`)]:[]),
+  ];
+  const secLacze=[
+    mkRow(`Łączniki mechaniczne — ${gs('anchType')}`,'szt.',anchTotal,'p_anchor',null,'lacze',`${anch} szt./m² × ${area} m² = ${anchTotal} szt. — długość wg zakładki Łączniki`),
+    ...(capTotal>0?[mkRow(`Zaślepki Ø${gs('capDia')}mm — ${gs('capType')}`,'szt.',capTotal,'p_cap',null,'lacze',`Zaślepka na każdym łączniku — ${anchTotal} szt.`)]:[]),
+  ];
+  const secProfile=[
+    mkRow('Listwa startowa aluminiowa 2m','szt.',Math.ceil(perim/2),'p_starter',null,'profile',`Obwód budynku ${perim} mb ÷ 2 m/szt. = ${Math.ceil(perim/2)} szt.`),
+    mkRow(`Narożniki — ${gs('cornerType').replace(/_/g,' ')}`,'mb',winPerim,'p_corner',cornerMult,'profile',`Obwód okien i drzwi ${winPerim} mb`),
+    ...(winStrip>0?[mkRow('Listwa przyokienna z uszczelką','mb',winPerim,'p_winstrip',null,'profile',`Uszczelnienie styku ościeżnicy z EPS — ${winPerim} mb`)]:[]),
+    ...(dilMb>0?[mkRow('Profile dylatacyjne PVC/Al','mb',dilMb,'p_dil',null,'profile','Szczeliny dylatacyjne elewacji')]:[]),
+  ];
+  const secParapety=[
+    ...parapets.flatMap(p=>{
+      const cc=parapetCalc(p);
+      const rows=[];
+      if(cc.sheetsNeeded>0)
+        rows.push(mkRow(`Blacha — ${p.name} (${SHEET_TYPES[p.material]?.name||p.material})`,'ark.',cc.sheetsNeeded,p.sheetPrice,null,'parapety',`Arkusze ${p.sheetW}×${p.sheetL}mm · pole ${cc.areaM2.toFixed(2)} m² + 10% odpad · ${p.count} szt. parapetu`));
+      if(cc.bendsTotal>0)
+        rows.push(mkRow(`Gięcia blachy — ${p.name}`,'szt.',cc.bendsTotal,p.bendCost,null,'parapety',`${p.bendsPer} gięć × ${p.count} parapetów`));
+      if(cc.cutsTotal>0)
+        rows.push(mkRow(`Cięcia blachy — ${p.name}`,'szt.',cc.cutsTotal,p.cutCost,null,'parapety',`${p.cutsPer} cięć × ${p.count} parapetów`));
+      if(cc.laborCost>0)
+        rows.push(mkRow(`Montaż parapetu — ${p.name}`,'szt.',p.count,p.laborPer,null,'parapety',`Robocizna montażu, ${p.count} szt.`));
+      return rows;
+    }),
+    ...(flashMb>0?[mkRow('Obróbki blacharskie — ogniomury i attyki','mb',flashMb,'p_flash',null,'parapety',`${flashMb} mb`)]:[]),
+  ];
+  const secTasmy=[
+    ...(tapeWin>0?[mkRow('Taśma uszczelniająca okienno-elewacyjna','mb',tapeWin,'p_tapew',null,'tasmy','Niebieska/pomarańczowa — uszczelnienie styku ościeżnicy z EPS')]:[]),
+    ...(tapeExp>0?[mkRow('Taśma rozprężna paroizolacyjna','mb',tapeExp,'p_tapee',null,'tasmy','Pod parapety i narożniki')]:[]),
+    ...(tapeElew>0?[mkRow('Taśma elewacyjna ochronna','mb',tapeElew,'p_tapeelew',null,'tasmy','Zabezpieczenie krawędzi EPS')]:[]),
+    ...(tapeMal>0?[mkRow('Taśma malarska','mb',tapeMal,'p_tapemal',null,'tasmy','Do maskowania podczas tynkowania')]:[]),
+    ...(foilCount>0?[mkRow('Folia ochronna na okna i drzwi','szt.',foilCount,'p_foil',null,'tasmy','Ochrona szyb i ościeżnic podczas prac')]:[]),
+    ...foamItems.filter(f=>f.count>0).map(f=>mkRow(`${FOAM_TYPES[f.type]?.name||'Pianka montażowa'}`,'szt.',f.count,FOAM_TYPES[f.type]?.price||14,null,'tasmy','Pianka poliuretanowa 750ml')),
+  ];
+  const secCustomMat=getAllCustomItems().filter(it=>['ustawienia','materialy','parapety'].includes(it.tab)).map(it=>mkRow('◆ '+it.name,it.unit,it.qty,it.price,null,'custom_mat','Własna pozycja — materiał'));
+  const secLabor=[
+    mkRow('Robocizna — system ETICS (pełny zakres)','m²',area,'p_labor',null,'labor',`Montaż EPS, warstwa zbrojna, tynk, wykończenie — ${gv('p_labor')||80} zł/m²`),
+  ];
+  const secRusz=ruszEnabled?[
+    mkRow('Rusztowanie — dzierżawa','m²',ruszArea,ruszArea*(gv('ruszP')||8)*((gv('ruszW')||6)/4.33)/ruszArea,null,'rusz',`Pow. ${fmt(ruszArea,0)} m² × ${gv('ruszW')||6} tyg. / 4,33 × ${gv('ruszP')||8} zł/m²/mies.`),
+    mkRow('Rusztowanie — montaż i demontaż','m²',ruszArea,(gv('ruszM')||12)*2,null,'rusz',`Stawka ${gv('ruszM')||12} zł/m² × 2 (montaż + demontaż)`),
+    mkRow('Siatka ochronna rusztowania','m²',ruszArea,gv('ruszS')||4,null,'rusz','Wymagana powyżej 5 m wysokości (BHP)'),
+  ]:[];
+  const secPrace=EXTRAS_DEF.filter(e=>document.getElementById('ext_'+e.id)?.checked).map(e=>mkRow(e.lbl,e.unit,parseFloat(document.getElementById('ext_qty_'+e.id)?.value)||0,parseFloat(document.getElementById('ext_p_'+e.id)?.value)||0,null,'prace',e.hint));
+  const secCustomRob=getAllCustomItems().filter(it=>['dodatki','lacze'].includes(it.tab)).map(it=>mkRow('◆ '+it.name,it.unit,it.qty,it.price,null,'custom_rob','Własna praca/usługa'));
+
+  let lp=1;
+  const addLp=arr=>arr.map(row=>({lp:lp++,...row}));
+  wycenaRows=[
+    ...addLp(secEPS),...addLp(secKleje),...addLp(secTynk),...addLp(secLacze),
+    ...addLp(secProfile),...addLp(secParapety),...addLp(secTasmy),...addLp(secCustomMat),
+    ...addLp(secLabor),...addLp(secRusz),...addLp(secPrace),...addLp(secCustomRob),
+  ];
+
+  // Nałóż ręczne nadpisania (edycje ilości/cen z tabeli wyceny)
+  wycenaRows.forEach(r=>{
+    const key=r.section+'|'+r.name;
+    const ov=wycenaManualEdits[key];
+    if(ov){
+      if(ov.qty!=null)r.qty=ov.qty;
+      if(ov.price!=null){r.price=ov.price;r.shop=ov.shop||'własna';}
+    }
+  });
+
+  const shops=['mega1000.pl','styro24.pl','Castorama/LM','reczne'];
+  const renderSection=(idBody,idSubtot,rows)=>{
+    const el=document.getElementById(idBody),st=document.getElementById(idSubtot);
+    if(!el)return;
+    if(!rows.length){
+      el.innerHTML='<div style="padding:9px 14px;font-size:.7rem;color:var(--mut);font-style:italic">Brak pozycji w tej sekcji.</div>';
+      if(st)st.textContent='—';return;
+    }
+    const total=rows.reduce((s,r)=>s+(r.qty||0)*(r.price||0),0);
+    if(st)st.textContent=pln(total);
+    el.innerHTML=`<div style="background:var(--card);border-radius:0 0 var(--r) var(--r)">
+      <div class="wr" style="padding:5px 12px 4px;border-bottom:1px solid var(--brd);background:rgba(255,255,255,.02)">
+        <span class="wr-lp" style="color:var(--acc);font-size:.58rem">#</span>
+        <span class="wr-name" style="font-size:.58rem;color:var(--mut);text-transform:uppercase;letter-spacing:.05em">Pozycja / opis</span>
+        <span class="wr-qty" style="font-size:.58rem;color:var(--mut);text-align:center">Ilość</span>
+        <span class="wr-unit" style="font-size:.58rem;color:var(--mut)">Jed.</span>
+        <span class="wr-price" style="font-size:.58rem;color:var(--mut);text-align:center">Cena</span>
+        <span class="wr-src" style="font-size:.58rem;color:var(--mut);text-align:center">Hurtownia</span>
+        <span class="wr-total" style="font-size:.58rem;color:var(--mut)">Wartość</span>
+      </div>
+      ${rows.map((row,ri)=>{
+        const gi=wycenaRows.indexOf(row);
+        const tot=(row.qty||0)*(row.price||0);
+        return`<div class="wr" style="${ri%2===0?'background:rgba(255,255,255,.015)':''}">
+          <span class="wr-lp">${row.lp}</span>
+          <span class="wr-name">
+            <div style="font-weight:500;font-size:.76rem">${row.name}</div>
+            ${row.desc?`<div style="font-size:.61rem;color:var(--mut);margin-top:1px;line-height:1.4">${row.desc}</div>`:''}
+          </span>
+          <input class="wr-qty" type="number" value="${row.qty}" step="0.01" min="0" title="Ilość" oninput="editWycenaRow(${gi},'qty',this.value)">
+          <span class="wr-unit">${row.unit}</span>
+          <input class="wr-price" type="number" value="${row.price}" step="0.01" min="0" title="Cena jednostkowa" oninput="editWycenaRow(${gi},'price',this.value)">
+          <select class="wr-src" title="Hurtownia" onchange="if(wycenaRows[${gi}]){wycenaRows[${gi}].shop=this.value;buildWycenaRows();}">
+            ${shops.map(s=>`<option value="${s}" ${row.shop===s?'selected':''}>${s}</option>`).join('')}
+            ${row.shop==='własna'?'<option value="własna" selected>własna</option>':''}
+          </select>
+          <span class="wr-total">${pln(tot)}</span>
+        </div>`;
+      }).join('')}
+    </div>`;
+  };
+
+  renderSection('wys-body-eps','wys-subtot-eps',secEPS);
+  renderSection('wys-body-kleje','wys-subtot-kleje',secKleje);
+  renderSection('wys-body-tynk','wys-subtot-tynk',secTynk);
+  renderSection('wys-body-lacze','wys-subtot-lacze',secLacze);
+  renderSection('wys-body-profile','wys-subtot-profile',secProfile);
+  renderSection('wys-body-parapety','wys-subtot-parapety',secParapety);
+  renderSection('wys-body-tasmy','wys-subtot-tasmy',secTasmy);
+  renderSection('wys-body-custom','wys-subtot-custom',secCustomMat);
+  renderSection('wys-body-labor','wys-subtot-labor',secLabor);
+  renderSection('wys-body-rusz','wys-subtot-rusz',secRusz);
+  renderSection('wys-body-prace','wys-subtot-prace',secPrace);
+  renderSection('wys-body-custom-rob','wys-subtot-custom-rob',secCustomRob);
+
+  updateWycenaSummary();
+}
+
+// Reset wszystkich ręcznych edycji wyceny
+function resetWycenaEdits(){
+  if(!Object.keys(wycenaManualEdits).length){
+    try{if(typeof showToast==='function')showToast('Brak edycji do zresetowania');}catch(e){}
+    return;
+  }
+  if(!confirm('Przywrócić wszystkie ceny i ilości obliczone automatycznie? Ręczne zmiany w wycenie zostaną usunięte.'))return;
+  wycenaManualEdits={};
+  buildWycenaRows();
+  if(typeof autoSave==='function')autoSave();
+  try{if(typeof showToast==='function')showToast('↺ Przywrócono wartości automatyczne');}catch(e){}
+}
+
+// Edycja wiersza wyceny — zapisuje nadpisanie aby przetrwało przeliczenie
+function editWycenaRow(gi,field,value){
+  const r=wycenaRows[gi];
+  if(!r)return;
+  const v=parseFloat(value);
+  const num=(isNaN(v)||!isFinite(v)||v<0)?0:v;
+  const key=r.section+'|'+r.name;
+  if(!wycenaManualEdits[key])wycenaManualEdits[key]={};
+  if(field==='qty'){
+    r.qty=num;
+    wycenaManualEdits[key].qty=num;
+  }else if(field==='price'){
+    r.price=num;r.shop='własna';
+    wycenaManualEdits[key].price=num;
+    wycenaManualEdits[key].shop='własna';
+  }
+  refreshSectionTotals();
+}
+
+function refreshSectionTotals(){
+  const secs={eps:'wys-subtot-eps',kleje:'wys-subtot-kleje',tynk:'wys-subtot-tynk',lacze:'wys-subtot-lacze',
+    profile:'wys-subtot-profile',parapety:'wys-subtot-parapety',tasmy:'wys-subtot-tasmy',
+    custom_mat:'wys-subtot-custom',labor:'wys-subtot-labor',rusz:'wys-subtot-rusz',
+    prace:'wys-subtot-prace',custom_rob:'wys-subtot-custom-rob'};
+  Object.entries(secs).forEach(([sec,id])=>{
+    const tot=wycenaRows.filter(r=>r.section===sec).reduce((s,r)=>s+(r.qty||0)*(r.price||0),0);
+    const el=document.getElementById(id);if(el)el.textContent=tot>0?pln(tot):'—';
+  });
+  updateWycenaSummary();
+  // Auto-zapis edytowanej wyceny do projektu (z debounce)
+  scheduleWycenaSave();
+}
+
+// Debounced auto-save edytowanej wyceny
+let _wycenaSaveTimer=null;
+function scheduleWycenaSave(){
+  clearTimeout(_wycenaSaveTimer);
+  _wycenaSaveTimer=setTimeout(()=>{
+    if(typeof autoSave==='function')autoSave();
+    try{if(typeof showToast==='function')showToast('💾 Wycena zapisana',1500);}catch(e){}
+  },800);
+}
+
+function updateWycenaSummary(){
+  const s=document.getElementById('wycena-summary');if(!s)return;
+  const matSecs=['eps','kleje','tynk','lacze','profile','parapety','tasmy','custom_mat'];
+  const laborSecs=['labor','rusz','prace','custom_rob'];
+  const matTotal=wycenaRows.filter(r=>matSecs.includes(r.section)).reduce((s,r)=>s+(r.qty||0)*(r.price||0),0);
+  const laborTotal=wycenaRows.filter(r=>laborSecs.includes(r.section)).reduce((s,r)=>s+(r.qty||0)*(r.price||0),0);
+  const total=matTotal+laborTotal;
+  const vat=total*0.08;
+  s.innerHTML=`<div style="display:flex;flex-direction:column;gap:4px">
+    <div style="display:flex;justify-content:space-between;font-size:.78rem;padding:4px 0;border-bottom:1px solid var(--brd)"><span>Materiały (Sekcje A–H):</span><span style="font-weight:600;color:var(--acc2)">${pln(matTotal)}</span></div>
+    <div style="display:flex;justify-content:space-between;font-size:.78rem;padding:4px 0;border-bottom:1px solid var(--brd)"><span>Robocizna i usługi (Sekcje I–L):</span><span style="font-weight:600;color:var(--blu)">${pln(laborTotal)}</span></div>
+    <div style="display:flex;justify-content:space-between;font-size:.82rem;padding:4px 0;border-bottom:1px solid var(--brd)"><span>Suma netto:</span><span style="font-weight:700">${pln(total)}</span></div>
+    <div style="display:flex;justify-content:space-between;font-size:.78rem;padding:4px 0;border-bottom:1px solid var(--brd)"><span>VAT 8% (budownictwo mieszkaniowe):</span><span>${pln(vat)}</span></div>
+    <div style="display:flex;justify-content:space-between;font-size:.92rem;font-weight:800;padding:7px 0;color:var(--acc2)"><span>RAZEM BRUTTO:</span><span>${pln(total+vat)}</span></div>
+  </div>`;
+}
+
+// ════════════ PDF ════════════
+async function exportPDF(mode='full'){
+  if(typeof window.jspdf==='undefined'){alert('jsPDF niedostępny — użyj drukowania.');return;}
+  const {jsPDF}=window.jspdf;
+  const doc=new jsPDF({orientation:'p',unit:'mm',format:'a4'});
+  const projName=projects[currentProject]?.name||'Projekt';
+  const kl=document.getElementById('wycena-klient')?.value||'—';
+  const ad=document.getElementById('wycena-adres')?.value||'—';
+  const dt=document.getElementById('wycena-data')?.value||new Date().toLocaleDateString('pl-PL');
+  const wy=document.getElementById('wycena-wyk')?.value||'—';
+  const nr=document.getElementById('wycena-nr')?.value||'';
+  const termin=document.getElementById('wycena-termin')?.value||'—';
+  const nt=document.getElementById('wycena-notes')?.value||'';
+
+  const matSecs=['eps','kleje','tynk','lacze','profile','parapety','tasmy','custom_mat'];
+  const laborSecs=['labor','rusz','prace','custom_rob'];
+  const rows=mode==='materialy'?wycenaRows.filter(r=>matSecs.includes(r.section)):wycenaRows;
+  const docTitle=mode==='materialy'?'ZESTAWIENIE MATERIALOW — ETICS':'WYCENA ROBOT ELEWACYJNYCH — SYSTEM ETICS';
+
+  // Header
+  doc.setFillColor(18,21,31);doc.rect(0,0,210,40,'F');
+  doc.setTextColor(232,84,26);doc.setFont('helvetica','bold');doc.setFontSize(18);
+  doc.text('ElewacjaPro',14,14);
+  doc.setTextColor(245,166,35);doc.setFontSize(9);
+  doc.text(docTitle,14,22);
+  doc.setTextColor(160,165,185);doc.setFont('helvetica','normal');doc.setFontSize(7.5);
+  doc.text(`Projekt: ${projName} | EPS ${selectedVariant}cm | Hurtownia: ${gs('mainShop')} | Data: ${dt}${nr?' | Nr: '+nr:''}`,14,30);
+  if(mode==='materialy')doc.text('TYLKO MATERIALY (bez robocizny i rusztowania)',14,36);
+
+  // Client box
+  doc.setFillColor(245,246,250);doc.rect(0,40,210,26,'F');
+  doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.setTextColor(70,75,90);
+  doc.text(`Zamawiajacy / Inwestor: ${kl}`,14,48);
+  doc.text(`Adres budowy: ${ad}`,14,54);
+  doc.text(`Wykonawca: ${wy}`,120,48);
+  doc.text(`Termin realizacji: ${termin}`,120,54);
+  doc.text(`Pow. elewacji: ${gv('area')} m2 | Wariant EPS: ${selectedVariant} cm`,14,62);
+
+  // Table header
+  const SECTIONS_LABELS={eps:'A. Izolacja termiczna EPS',kleje:'B. Kleje, masy, siatka',tynk:'C. Tynk, farba, grunty',
+    lacze:'D. Laczniki i zaslepki',profile:'E. Profile, listwy',parapety:'F. Parapety i obrobki',
+    tasmy:'G. Tasmy, folie, pianka',custom_mat:'H. Wlasne materialy',
+    labor:'I. Robocizna montazowa',rusz:'J. Rusztowanie',prace:'K. Prace dodatkowe',custom_rob:'L. Wlasne prace'};
+
+  let y=72;
+  const drawTableHeader=()=>{
+    doc.setFillColor(18,21,31);doc.rect(0,y-5,210,8,'F');
+    doc.setTextColor(232,84,26);doc.setFont('helvetica','bold');doc.setFontSize(7);
+    doc.text('Lp',8,y);doc.text('Pozycja',16,y);doc.text('Opis',80,y);doc.text('Jed',128,y);
+    doc.text('Ilosc',140,y);doc.text('Cena',155,y);doc.text('Hurtownia',167,y);doc.text('Wartosc',193,y);
+    y+=2;
+  };
+  drawTableHeader();
+  doc.setFont('helvetica','normal');doc.setFontSize(7);
+
+  let total=0,currentSec='';
+  rows.forEach((r,i)=>{
+    if(y>274){
+      doc.addPage();y=18;drawTableHeader();
+      doc.setFont('helvetica','normal');doc.setFontSize(7);
+    }
+    // Section divider
+    if(r.section!==currentSec){
+      currentSec=r.section;
+      y+=4;
+      if(y>274){doc.addPage();y=18;drawTableHeader();doc.setFont('helvetica','normal');doc.setFontSize(7);}
+      doc.setFillColor(30,34,55);doc.rect(0,y-3.5,210,5.5,'F');
+      doc.setTextColor(245,166,35);doc.setFont('helvetica','bold');doc.setFontSize(7);
+      doc.text(SECTIONS_LABELS[r.section]||r.section,8,y);
+      doc.setFont('helvetica','normal');doc.setTextColor(60,65,80);
+      y+=4;
+    }
+    y+=5.5;const tot=(r.qty||0)*(r.price||0);total+=tot;
+    if(i%2===0){doc.setFillColor(244,245,250);doc.rect(0,y-4,210,5.5,'F');}
+    doc.setTextColor(55,60,78);
+    doc.text(String(r.lp),8,y);
+    doc.text(doc.splitTextToSize(r.name.replace('◆','*'),60)[0],16,y);
+    doc.text(doc.splitTextToSize(r.desc||'',45)[0],80,y);
+    doc.text(r.unit,128,y);
+    doc.text(fmt(r.qty,2),140,y);
+    doc.text(r.price.toFixed(2),155,y);
+    doc.text((r.shop||'—').replace('Castorama/LM','Castorama'),167,y);
+    doc.setFont('helvetica','bold');doc.text(fmt(tot,0)+' zl',193,y);doc.setFont('helvetica','normal');
+  });
+
+  // Totals
+  y+=10;if(y>270){doc.addPage();y=20;}
+  const vat=total*0.08;
+  doc.setFillColor(18,21,31);doc.rect(110,y-5,100,mode==='materialy'?20:28,'F');
+  doc.setTextColor(200,205,220);doc.setFont('helvetica','normal');doc.setFontSize(8.5);
+  if(mode==='full'){
+    const matT=rows.filter(r=>matSecs.includes(r.section)).reduce((s,r)=>s+(r.qty||0)*(r.price||0),0);
+    const labT=rows.filter(r=>laborSecs.includes(r.section)).reduce((s,r)=>s+(r.qty||0)*(r.price||0),0);
+    doc.text(`Materialy: ${fmt(matT,0)} zl`,115,y);
+    doc.text(`Robocizna: ${fmt(labT,0)} zl`,115,y+6);
+    doc.text(`Netto: ${fmt(total,0)} zl`,115,y+12);
+    doc.text(`VAT 8%: ${fmt(vat,0)} zl`,115,y+18);
+    doc.setTextColor(245,166,35);doc.setFont('helvetica','bold');doc.setFontSize(10.5);
+    doc.text(`BRUTTO: ${fmt(total+vat,0)} zl`,115,y+26);
+  }else{
+    doc.text(`Materialy netto: ${fmt(total,0)} zl`,115,y);
+    doc.text(`VAT 8%: ${fmt(vat,0)} zl`,115,y+7);
+    doc.setTextColor(245,166,35);doc.setFont('helvetica','bold');doc.setFontSize(10.5);
+    doc.text(`Materialy brutto: ${fmt(total+vat,0)} zl`,115,y+17);
+  }
+
+  // Notes
+  if(nt){y+=35;if(y>270){doc.addPage();y=20;}
+    doc.setTextColor(80,85,100);doc.setFont('helvetica','normal');doc.setFontSize(8);
+    doc.text('Uwagi: '+nt,14,y,{maxWidth:185});}
+
+  // Footer
+  doc.setTextColor(140,145,160);doc.setFont('helvetica','normal');doc.setFontSize(6.5);
+  doc.text(`ElewacjaPro | ${new Date().toLocaleDateString('pl-PL')} | ${mode==='materialy'?'Zestawienie materialow':'Pelna wycena'}`,14,290);
+
+  const suffix=mode==='materialy'?'_MATERIALY':'_PEŁNA_WYCENA';
+  doc.save(`${projName.replace(/\s+/g,'_')}_EPS${selectedVariant}cm${suffix}.pdf`);
+}
+
+// ════════════ CSV ════════════
+function exportCSV(){
+  const area=gv('area')||350,waste=gv('waste')/100,lambda=parseFloat(gs('epsType'))||0.033,u0=gv('wallU0')||0.45;
+  const aW=area*(1+waste),anch=gv('anchPerM2')||6;
+  const h=['Grubosc cm','EPS m2','EPS m3','Laczniki','Klej kg','Zbr kg','Siatka m2','U','WT2021'];
+  const rows=THICK.map(t=>{const u=calcU(t/100,lambda,u0);return[t,aW.toFixed(1),(aW*t/100).toFixed(2),Math.ceil(area*anch),Math.ceil(area*4),Math.ceil(area*5.5),aW.toFixed(1),u.toFixed(3),u<=0.20?'TAK':'NIE'];});
+  dl([h,...rows].map(r=>r.join(';')).join('\n'),'warianty.csv');
+}
+function exportCSVFull(){
+  const h=['Lp','Nazwa','Jedn','Ilosc','Cena','Hurtownia','Wartosc'];
+  const rows=wycenaRows.map(r=>[r.lp,r.name,r.unit,r.qty,r.price.toFixed(2),r.shop,(r.qty*r.price).toFixed(2)]);
+  dl([h,...rows].map(r=>r.join(';')).join('\n'),'wycena_pelna.csv');
+}
+function dl(content,fn){
+  const b=new Blob(['\uFEFF'+content],{type:'text/csv;charset=utf-8;'});
+  const u=URL.createObjectURL(b),a=document.createElement('a');
+  a.href=u;a.download=fn;a.click();URL.revokeObjectURL(u);
+}
+
+// ════════════ PRICE COMPARE ════════════
+let lastPriceUpdate = null; // data ostatniej aktualizacji cennika
+
+// Klucz API użytkownika (opcjonalny) — zapisywany lokalnie
+function getApiKey(){
+  try{return localStorage.getItem('elewacjapro_apikey')||'';}catch(e){return '';}
+}
+function saveApiKey(k){
+  try{
+    if(k)localStorage.setItem('elewacjapro_apikey',k.trim());
+    else localStorage.removeItem('elewacjapro_apikey');
+  }catch(e){}
+}
+function promptApiKey(){
+  const cur=getApiKey();
+  const k=prompt(
+    'Aktualizacja cen online wymaga klucza API Anthropic.\n\n'+
+    'Wklej swój klucz (zaczyna się od "sk-ant-...").\n'+
+    'Klucz zapisywany jest TYLKO lokalnie na tym urządzeniu.\n'+
+    'Zostaw puste i zatwierdź, aby usunąć zapisany klucz.\n\n'+
+    'Bez klucza aplikacja działa normalnie — używa cennika referencyjnego.',
+    cur);
+  if(k===null)return false; // anulowano
+  saveApiKey(k);
+  return !!k.trim();
+}
+
+async function refreshPrices(){
+  const btn=document.getElementById('btnRefresh'),st=document.getElementById('aiStatus');
+  st.style.display='block';
+
+  // Sprawdź klucz API
+  let apiKey=getApiKey();
+  if(!apiKey){
+    st.className='ai-st';
+    st.innerHTML='ℹ️ Aktualizacja online wymaga klucza API Anthropic. '+
+      '<button class="btn sm" style="margin-left:6px" onclick="if(promptApiKey())refreshPrices()">Wprowadź klucz</button>'+
+      '<button class="btn sm" style="margin-left:4px" onclick="renderFallback()">Użyj cennika referencyjnego</button>';
+    return;
+  }
+
+  btn.disabled=true;btn.innerHTML='🔄 Pobieranie… <span class="spin"></span>';
+  st.className='ai-st';
+  const extra=priceSources.filter(s=>s.url).map(s=>s.url).join(', ');
+  st.textContent=`AI wyszukuje aktualne ceny: mega1000.pl, styro24.pl, Castorama${extra?', '+extra:''}…`;
+  const today=new Date().toISOString().split('T')[0];
+  const prompt=`Ekspert budowlany. Dzisiejsza data: ${today}. Wyszukaj AKTUALNE ceny netto materiałów ETICS z 3 źródeł: mega1000.pl, styro24.pl, Castorama/LeroyMerlin.${extra?' Uwzględnij też: '+extra:''}
+Dla każdej pozycji podaj ceny ORAZ dostępność (true/false). Odpowiedz TYLKO czysty JSON (bez markdown):
+{"updated":"${today}","sources":["mega1000.pl","styro24.pl","Castorama"],"items":[{"name":"Styropian EPS biały 038 15cm","unit":"m²","prices":[26.5,24.8,29.0],"available":[true,true,true]},{"name":"Styropian EPS grafitowy 033 15cm","unit":"m²","prices":[31,28.5,36],"available":[true,true,true]},{"name":"Masa klejąca EPS 25kg","unit":"worek","prices":[42,40,52],"available":[true,true,true]},{"name":"Masa zbrojąca 25kg","unit":"worek","prices":[44,42,55],"available":[true,true,true]},{"name":"Siatka zbrojąca 145g","unit":"m²","prices":[3.2,3,4.5],"available":[true,true,true]},{"name":"Tynk silikonowy 25kg","unit":"worek","prices":[130,125,165],"available":[true,true,true]},{"name":"Grunt pod tynk","unit":"l","prices":[9.5,9,13],"available":[true,true,true]},{"name":"Łącznik kołek 200mm","unit":"szt.","prices":[0.72,0.68,0.95],"available":[true,true,true]},{"name":"Listwa startowa Al 2m","unit":"szt.","prices":[7.5,7.2,10.5],"available":[true,true,true]},{"name":"Zaślepka styropianowa","unit":"szt.","prices":[0.18,0.16,0.30],"available":[true,true,false]}]}`;
+  // timeout 45s
+  const controller=new AbortController();
+  const timeout=setTimeout(()=>controller.abort(),45000);
+  try{
+    const resp=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{
+        'Content-Type':'application/json',
+        'x-api-key':apiKey,
+        'anthropic-version':'2023-06-01',
+        'anthropic-dangerous-direct-browser-access':'true'
+      },
+      signal:controller.signal,
+      body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1100,tools:[{type:'web_search_20250305',name:'web_search'}],messages:[{role:'user',content:prompt}]})
+    });
+    clearTimeout(timeout);
+    if(resp.status===401)throw new Error('Nieprawidłowy klucz API (401)');
+    if(resp.status===429)throw new Error('Przekroczono limit zapytań (429)');
+    if(!resp.ok)throw new Error('Błąd serwera HTTP '+resp.status);
+    const data=await resp.json();
+    let text=data.content?.filter(b=>b.type==='text').map(b=>b.text).join('')||'';
+    const j1=text.indexOf('{'),j2=text.lastIndexOf('}');
+    if(j1<0)throw new Error('Brak danych w odpowiedzi');
+    priceCompData=JSON.parse(text.substring(j1,j2+1));
+    lastPriceUpdate=new Date();
+    priceCompData.fetchedAt=lastPriceUpdate.toLocaleString('pl-PL');
+    renderPriceCompare(priceCompData);
+    updatePriceDate();
+    st.className='ai-st ok';
+    st.innerHTML=`✅ Cennik zaktualizowany: <strong>${lastPriceUpdate.toLocaleString('pl-PL')}</strong> — źródła: ${priceCompData.sources?.join(' · ')}`;
+    try{if(typeof showToast==='function')showToast('✅ Cennik zaktualizowany');}catch(e){}
+  }catch(err){
+    clearTimeout(timeout);
+    const msg=err.name==='AbortError'?'Przekroczono czas oczekiwania (45s)':err.message;
+    st.className='ai-st err';
+    st.innerHTML=`⚠ ${msg} — wyświetlam cennik referencyjny (${LIBRARY_DATE}). `+
+      `<button class="btn sm" style="margin-left:6px" onclick="if(promptApiKey())refreshPrices()">Zmień klucz API</button>`;
+    renderFallback();
+  }finally{btn.disabled=false;btn.innerHTML='🔄 Aktualizuj ceny';}
+}
+
+function updatePriceDate(){
+  // Aktualizuje widoczną datę cennika w kilku miejscach
+  const d=lastPriceUpdate?lastPriceUpdate.toLocaleDateString('pl-PL'):LIBRARY_DATE;
+  document.querySelectorAll('.price-date-label').forEach(el=>{
+    el.textContent=d;
+  });
+}
+
+function renderFallback(){
+  priceCompData={updated:LIBRARY_DATE+' (cennik referencyjny)',sources:['mega1000.pl','styro24.pl','Castorama/LM'],items:[
+    {name:'Styropian EPS biały 038 15cm',unit:'m²',prices:[24.5,23.0,28.5],available:[true,true,true]},
+    {name:'Styropian EPS grafitowy 033 15cm',unit:'m²',prices:[30.0,28.5,35.0],available:[true,true,true]},
+    {name:'Masa klejąca EPS 25kg',unit:'worek',prices:[42,40,52],available:[true,true,true]},
+    {name:'Masa zbrojąca 25kg',unit:'worek',prices:[44,42,54],available:[true,true,true]},
+    {name:'Siatka zbrojąca 145g',unit:'m²',prices:[3.2,3.0,4.5],available:[true,true,true]},
+    {name:'Tynk silikonowy 25kg',unit:'worek',prices:[130,125,165],available:[true,true,true]},
+    {name:'Grunt pod tynk',unit:'l',prices:[9.5,9.0,13],available:[true,true,true]},
+    {name:'Łącznik kołek 200mm',unit:'szt.',prices:[0.72,0.68,0.95],available:[true,true,true]},
+    {name:'Listwa startowa Al 2m',unit:'szt.',prices:[7.5,7.2,10.5],available:[true,true,true]},
+    {name:'Zaślepka styropianowa',unit:'szt.',prices:[0.18,0.16,0],available:[true,true,false]},
+  ]};
+  renderPriceCompare(priceCompData);
+  updatePriceDate();
+}
+function renderPriceCompare(data){
+  const sec=document.getElementById('priceCompareSection');
+  if(!sec||!data?.items)return;
+  const src=data.sources||['Źr.1','Źr.2','Źr.3'];
+  // SUMMARY: total of all materials per source
+  const totals=[0,0,0],counts=[0,0,0],estimated=[0,0,0];
+  data.items.forEach(it=>{
+    it.prices.forEach((p,i)=>{
+      const avail=it.available?it.available[i]:p>0;
+      if(avail&&p>0){totals[i]+=p;counts[i]++;}
+      else{
+        // estimate from available sources avg
+        const availP=it.prices.filter((pp,j)=>(it.available?it.available[j]:pp>0)&&pp>0);
+        const est=availP.length?availP.reduce((a,b)=>a+b,0)/availP.length:0;
+        estimated[i]+=est;
+      }
+    });
+  });
+  let html=`<div class="pc-summary">
+    <div style="font-size:.66rem;color:var(--mut);text-transform:uppercase;letter-spacing:.07em;margin-bottom:8px">Suma cen jednostkowych wszystkich materiałów (${data.updated||''})</div>
+    <div class="pc-sum-grid">
+      ${src.map((s,i)=>{
+        const allTotal=totals[i]+estimated[i];
+        const minTotal=Math.min(...src.map((_,j)=>totals[j]+estimated[j]));
+        const isBest=(totals[i]+estimated[i])===minTotal;
+        return`<div class="pc-sum-item">
+          <div class="l">${s}</div>
+          <div class="v" style="color:${isBest?'var(--grn)':'var(--txt)'}">${fmt(allTotal,2)} zł${isBest?' ↓':''}</div>
+          <div style="font-size:.58rem;color:var(--mut)">dostępne: ${fmt(totals[i],2)} zł${estimated[i]>0?' · szac. niedost.: '+fmt(estimated[i],2)+' zł':''}</div>
+        </div>`;
+      }).join('')}
+    </div>
+  </div>
+  <div style="font-size:.68rem;color:var(--mut);margin-bottom:8px">Ceny pojedyncze — porównanie pozycja po pozycji:</div>`;
+  data.items.forEach(item=>{
+    const av=item.available||item.prices.map(p=>p>0);
+    const availP=item.prices.filter((p,i)=>av[i]&&p>0);
+    const minP=availP.length?Math.min(...availP):0;
+    html+=`<div class="pc-item">
+      <div class="pc-name"><span>${item.name}</span><span style="font-size:.62rem;color:var(--mut);font-weight:400;white-space:nowrap">${item.unit}</span></div>
+      <div class="pc-grid">
+        ${item.prices.map((p,i)=>{
+          const avail=av[i]&&p>0;
+          const isBest=avail&&p===minP;
+          if(!avail){
+            const est=availP.length?availP.reduce((a,b)=>a+b,0)/availP.length:0;
+            return`<div class="pc-cell unavail">
+              <div class="src">${src[i]||'Źr.'+(i+1)}</div>
+              <div class="price" style="color:var(--mut)">~${fmt(est,2)} zł</div>
+              <div class="total"><span class="badge b-red">niedostępne (szac.)</span></div>
+            </div>`;
+          }
+          return`<div class="pc-cell ${isBest?'best':''}">
+            <div class="src">${src[i]||'Źr.'+(i+1)}</div>
+            <div class="price ${isBest?'best':''}">${fmt(p,2)} zł${isBest?' ↓':''}</div>
+            <div class="total">${isBest?'<span class="badge b-grn">najtaniej</span>':'dostępne'}</div>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>`;
+  });
+  sec.innerHTML=html;
+}
+function applyBestPrices(){
+  if(!priceCompData?.items){alert('Najpierw zaktualizuj ceny.');return;}
+  const map=[{m:'klej',f:'p_adhesive',d:25},{m:'zbrojąca',f:'p_meshkg',d:25},{m:'siatka',f:'p_mesh',d:1},
+    {m:'tynk silikonowy',f:'p_plaster',d:25},{m:'grunt pod tynk',f:'p_primer',d:1},{m:'łącznik',f:'p_anchor',d:1},
+    {m:'listwa',f:'p_starter',d:1},{m:'zaślepka',f:'p_cap',d:1}];
+  let n=0;
+  priceCompData.items.forEach(item=>{
+    const av=item.available||item.prices.map(p=>p>0);
+    const availP=item.prices.filter((p,i)=>av[i]&&p>0);
+    if(!availP.length)return;
+    const best=Math.min(...availP);
+    map.forEach(m=>{if(item.name.toLowerCase().includes(m.m)){const el=document.getElementById(m.f);if(el){el.value=(best/m.d).toFixed(2);n++;}}});
+  });
+  calc();
+  const st=document.getElementById('aiStatus');
+  if(st){st.style.display='block';st.className='ai-st ok';st.textContent=`✅ Zastosowano najniższe ceny dla ${n} pozycji.`;}
+}
+
+// ════════════ PROJECTS ════════════
+function newProjectModal(){renderProjectList();document.getElementById('modal-proj').classList.remove('hidden');}
+function closeModal(id){document.getElementById(id).classList.add('hidden');}
+function saveNewProject(){
+  const name=document.getElementById('proj-name-input')?.value?.trim();
+  if(!name){alert('Wpisz nazwę projektu.');return;}
+  const id='proj_'+Date.now();
+  projects[id]={name,data:collectState()};
+  saveProjects();currentProject=id;
+  refreshProjectSelect();closeModal('modal-proj');
+}
+function collectState(){
+  const fields=['area','waste','epsType','mainShop','wallMat','wallThick','wallU0','groundType','primerSubType','bondType',
+    'plasterType','paintType','primerRate','buildH','windZone','anchPerM2','anchType','anchDia','capType','capDia',
+    'cornerType','winStripType','foilCount','tapeWin','tapeExp','tapeElew','tapeMal','perim','winPerim','flashMb','dilMb',
+    'ruszW','ruszP','ruszM','ruszS','wycena-klient','wycena-adres','wycena-data','wycena-wyk','wycena-nr','wycena-termin','wycena-notes',
+    ...PRICE_DEFS.map(p=>p.id)];
+  const st={};
+  fields.forEach(f=>{const el=document.getElementById(f);if(el)st[f]=el.value;});
+  st.ruszEnabled=document.getElementById('rusz-toggle')?.checked!==false;
+  st.selectedVariant=selectedVariant;
+  st.parapets=JSON.parse(JSON.stringify(parapets));
+  st.foamItems=JSON.parse(JSON.stringify(foamItems));
+  st.customItems=JSON.parse(JSON.stringify(customItems));
+  st.wycenaManualEdits=JSON.parse(JSON.stringify(wycenaManualEdits));
+  st.extras=EXTRAS_DEF.reduce((o,e)=>{o[e.id]={on:document.getElementById('ext_'+e.id)?.checked,qty:document.getElementById('ext_qty_'+e.id)?.value,p:document.getElementById('ext_p_'+e.id)?.value};return o;},{});
+  return st;
+}
+function applyState(st){
+  if(!st)return;
+  Object.keys(st).forEach(f=>{
+    if(f==='ruszEnabled'){
+      const el=document.getElementById('rusz-toggle');if(el)el.checked=st[f]!==false;
+      const el2=document.getElementById('rusz-toggle2');if(el2)el2.checked=st[f]!==false;
+      return;
+    }
+    if(f==='selectedVariant'){selectedVariant=st[f]||15;return;}
+    if(f==='parapets'){parapets=st[f]||[];renderParapets();return;}
+    if(f==='foamItems'){foamItems=st[f]||[{type:'niskoprezna',count:4}];renderFoam();return;}
+    if(f==='customItems'){customItems=st[f]||{};CUSTOM_TABS.forEach(t=>{if(!customItems[t])customItems[t]=[];renderCustom(t);});return;}
+    if(f==='wycenaManualEdits'){wycenaManualEdits=st[f]||{};return;}
+    if(f==='extras'){EXTRAS_DEF.forEach(e=>{const d=st.extras?.[e.id];if(!d)return;
+      const el=document.getElementById('ext_'+e.id);if(el){el.checked=d.on;document.getElementById('exrow_'+e.id)?.classList.toggle('active',d.on);}
+      const q=document.getElementById('ext_qty_'+e.id);if(q&&d.qty)q.value=d.qty;
+      const p=document.getElementById('ext_p_'+e.id);if(p&&d.p)p.value=d.p;});return;}
+    const el=document.getElementById(f);if(el)el.value=st[f];
+  });
+  updateWallU();recAnchors();calc();
+}
+function loadProject(id){if(!id||!projects[id])return;currentProject=id;applyState(projects[id].data);}
+function autoSave(){
+  if(!currentProject)return;
+  projects[currentProject]={name:projects[currentProject]?.name||'Projekt',data:collectState()};
+  saveProjects();
+}
+function saveProjects(){try{localStorage.setItem('elewacjapro_v4',JSON.stringify(projects));}catch(e){}}
+function refreshProjectSelect(){
+  const sel=document.getElementById('project-select');if(!sel)return;
+  const keys=Object.keys(projects);
+  sel.innerHTML=keys.length?keys.map(id=>`<option value="${id}" ${id===currentProject?'selected':''}>${projects[id].name}</option>`).join(''):'<option>Brak</option>';
+}
+function renderProjectList(){
+  const c=document.getElementById('proj-list');if(!c)return;
+  const keys=Object.keys(projects);
+  c.innerHTML=keys.length?keys.map(id=>`<div style="display:flex;align-items:center;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--brd)">
+    <span style="font-size:.79rem">${projects[id].name}</span>
+    <div style="display:flex;gap:6px">
+      <button class="btn sm" onclick="loadProject('${id}');closeModal('modal-proj')">Otwórz</button>
+      <button class="btn sm" style="color:var(--red)" onclick="deleteProject('${id}')">Usuń</button>
+    </div></div>`).join(''):'<div style="font-size:.71rem;color:var(--mut)">Brak projektów.</div>';
+}
+function deleteProject(id){
+  if(!confirm('Usunąć "'+projects[id]?.name+'"?'))return;
+  delete projects[id];saveProjects();
+  if(currentProject===id)currentProject=Object.keys(projects)[0]||null;
+  refreshProjectSelect();renderProjectList();
+}
+
+// ════════════ FOAM ════════════
+function renderFoam(){
+  const c=document.getElementById('foamContainer');
+  if(!c)return;
+  if(!foamItems.length){c.innerHTML='<div style="font-size:.69rem;color:var(--mut)">Brak pianki.</div>';calc();return;}
+  c.innerHTML=foamItems.map((f,i)=>`
+    <div class="sub-row">
+      <button class="sub-del" onclick="removeFoam(${i})">✕</button>
+      <div class="sub-title">Pianka #${i+1}</div>
+      <div class="fg fg2">
+        <div class="ig"><label>Rodzaj pianki</label>
+          <select onchange="updFoam(${i},'type',this.value)">
+            ${Object.entries(FOAM_TYPES).map(([k,v])=>`<option value="${k}" ${f.type===k?'selected':''}>${v.name}</option>`).join('')}
+          </select>
+        </div>
+        <div class="ig"><label>Ilość (szt. 750ml)</label><input type="number" value="${f.count}" min="0" oninput="updFoam(${i},'count',+this.value)"></div>
+      </div>
+      <div style="margin-top:6px;font-size:.68rem;color:var(--grn)">Koszt: <b>${pln(f.count*(FOAM_TYPES[f.type]?.price||14))}</b> (${FOAM_TYPES[f.type]?.price||14} zł/szt.)</div>
+    </div>`).join('');
+}
+function addFoam(){foamItems.push({type:'uniwersalna',count:1});renderFoam();calc();}
+function updFoam(i,k,v){foamItems[i][k]=v;renderFoam();calc();}
+function removeFoam(i){foamItems.splice(i,1);renderFoam();calc();}
+
+// ════════════ BIBLIOTEKA MATERIAŁÓW I ROBOCIZNY ════════════
+let libMode='mat';            // 'mat' | 'rob' | 'fav'
+let libCatActive='';          // aktywna kategoria filtra
+let favorites=[];             // tablica id ulubionych
+let libPickerTarget=null;     // do której zakładki dodajemy z biblioteki
+
+function setLibMode(mode){
+  libMode=mode;libCatActive='';
+  document.querySelectorAll('.lib-mode-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('libmode-'+mode)?.classList.add('active');
+  renderLibCatFilter();
+  renderLibrary();
+}
+
+function getLibData(){
+  if(libMode==='rob')return LABOR_LIBRARY;
+  if(libMode==='fav'){
+    return [...MATERIAL_LIBRARY,...LABOR_LIBRARY].filter(it=>favorites.includes(it.id));
+  }
+  return MATERIAL_LIBRARY;
+}
+function getLibCats(){
+  return libMode==='rob'?LABOR_CATEGORIES:MAT_CATEGORIES;
+}
+
+function renderLibCatFilter(){
+  const el=document.getElementById('libCatFilter');
+  if(!el)return;
+  if(libMode==='fav'){el.innerHTML='';return;}
+  const cats=getLibCats();
+  el.innerHTML=`<button class="lib-cat ${libCatActive===''?'active':''}" onclick="libCatActive='';renderLibrary();renderLibCatFilter()">Wszystkie</button>`+
+    Object.entries(cats).map(([k,v])=>`<button class="lib-cat ${libCatActive===k?'active':''}" onclick="libCatActive='${k}';renderLibrary();renderLibCatFilter()">${v}</button>`).join('');
+}
+
+function renderLibrary(){
+  const el=document.getElementById('libraryList');
+  if(!el)return;
+  const q=(document.getElementById('libSearch')?.value||'').toLowerCase().trim();
+  let data=getLibData();
+  if(libCatActive)data=data.filter(it=>it.cat===libCatActive);
+  if(q)data=data.filter(it=>it.name.toLowerCase().includes(q)||(it.note||'').toLowerCase().includes(q));
+
+  if(!data.length){
+    el.innerHTML=`<div style="text-align:center;padding:30px 12px;color:var(--mut);font-size:.8rem">
+      ${libMode==='fav'?'⭐ Brak ulubionych. Kliknij gwiazdkę przy pozycji aby dodać.':'Brak wyników wyszukiwania.'}</div>`;
+    return;
+  }
+  const cats=getLibCats();
+  // grupuj po kategorii
+  const groups={};
+  data.forEach(it=>{(groups[it.cat]=groups[it.cat]||[]).push(it);});
+  el.innerHTML=Object.entries(groups).map(([cat,items])=>`
+    <div style="margin-bottom:14px">
+      <div style="font-size:.64rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--acc);margin-bottom:6px">${cats[cat]||cat}</div>
+      ${items.map(it=>{
+        const fav=favorites.includes(it.id);
+        return`<div class="lib-item">
+          <button class="lib-fav ${fav?'on':''}" onclick="toggleFav('${it.id}')" title="Ulubione">${fav?'⭐':'☆'}</button>
+          <div class="lib-item-body" onclick="addFromLibrary('${it.id}')">
+            <div class="lib-item-name">${it.name}</div>
+            <div class="lib-item-meta">${it.note?it.note+' · ':''}${it.lambda?'λ='+it.lambda+' · ':''}jedn. ${it.unit}</div>
+          </div>
+          <div class="lib-item-price">
+            <div class="lib-price-avg">${fmt(it.avg,2)} zł</div>
+            <div class="lib-price-range">${fmt(it.low,2)}–${fmt(it.high,2)}</div>
+          </div>
+          <button class="lib-add" onclick="addFromLibrary('${it.id}')" title="Dodaj">+</button>
+        </div>`;
+      }).join('')}
+    </div>`).join('');
+}
+
+function toggleFav(id){
+  const i=favorites.indexOf(id);
+  if(i<0)favorites.push(id);else favorites.splice(i,1);
+  saveFavorites();
+  renderLibrary();
+  try{if(typeof showToast==='function')showToast(i<0?'⭐ Dodano do ulubionych':'Usunięto z ulubionych');}catch(e){}
+}
+function saveFavorites(){try{localStorage.setItem('elewacjapro_fav',JSON.stringify(favorites));}catch(e){}}
+function loadFavorites(){try{const s=localStorage.getItem('elewacjapro_fav');if(s)favorites=JSON.parse(s);}catch(e){}}
+
+// znajdź pozycję w obu bibliotekach
+function findLibItem(id){
+  return MATERIAL_LIBRARY.find(x=>x.id===id)||LABOR_LIBRARY.find(x=>x.id===id);
+}
+
+// dodaj pozycję z biblioteki — otwiera modal wyboru podsekcji + edycji
+function addFromLibrary(id){
+  const it=findLibItem(id);
+  if(!it)return;
+  const isLabor=LABOR_LIBRARY.some(x=>x.id===id);
+  // domyślna zakładka docelowa
+  const defTab=libPickerTarget||(isLabor?'dodatki':'materialy');
+  showLibAddModal(it,defTab,isLabor);
+}
+
+function showLibAddModal(it,defTab,isLabor){
+  const m=document.getElementById('modal-libadd');
+  if(!m)return;
+  m.querySelector('.modal').innerHTML=`
+    <button class="modal-close" onclick="closeModal('modal-libadd')">✕</button>
+    <h3>Dodaj z biblioteki</h3>
+    <div style="background:var(--card2);border:1px solid var(--brd);border-radius:9px;padding:10px 12px;margin-bottom:12px">
+      <div style="font-weight:600;font-size:.86rem">${it.name}</div>
+      <div style="font-size:.66rem;color:var(--mut);margin-top:2px">${it.note||''} · cena rynkowa ${fmt(it.low,2)}–${fmt(it.high,2)} zł/${it.unit}</div>
+    </div>
+    <div class="ig" style="margin-bottom:9px">
+      <label>Podsekcja docelowa</label>
+      <select id="libadd-tab">
+        <option value="ustawienia" ${defTab==='ustawienia'?'selected':''}>⚙ Dane projektu</option>
+        <option value="materialy" ${defTab==='materialy'?'selected':''}>🧱 Materiały</option>
+        <option value="parapety" ${defTab==='parapety'?'selected':''}>🪟 Parapety / obróbki</option>
+        <option value="dodatki" ${defTab==='dodatki'?'selected':''}>🔧 Prace dodatkowe</option>
+        <option value="lacze" ${defTab==='lacze'?'selected':''}>🔩 Łączniki</option>
+      </select>
+    </div>
+    <div class="fg fg2" style="margin-bottom:9px">
+      <div class="ig"><label>Nazwa pozycji</label><input type="text" id="libadd-name" value="${it.name}"></div>
+      <div class="ig"><label>Jednostka</label>
+        <select id="libadd-unit">
+          ${['szt.','mb','m²','m³','kg','l','worek','ark','kpl','rbg'].map(u=>`<option value="${u}" ${it.unit===u?'selected':''}>${u}</option>`).join('')}
+        </select>
+      </div>
+      <div class="ig"><label>Ilość</label><input type="number" id="libadd-qty" value="1" min="0" step="0.01"></div>
+      <div class="ig"><label>Cena jedn. (zł)</label><input type="number" id="libadd-price" value="${it.avg}" min="0" step="0.01">
+        <span class="hint">niska ${fmt(it.low,2)} · śr. ${fmt(it.avg,2)} · wysoka ${fmt(it.high,2)}</span>
+      </div>
+    </div>
+    <div style="display:flex;gap:5px;margin-bottom:12px">
+      <button class="btn sm" style="flex:1;justify-content:center" onclick="document.getElementById('libadd-price').value=${it.low}">Najniższa</button>
+      <button class="btn sm" style="flex:1;justify-content:center" onclick="document.getElementById('libadd-price').value=${it.avg}">Średnia</button>
+      <button class="btn sm" style="flex:1;justify-content:center" onclick="document.getElementById('libadd-price').value=${it.high}">Wysoka</button>
+    </div>
+    <div class="btn-row" style="margin-bottom:0">
+      <button class="btn pri" onclick="confirmLibAdd()">✓ Dodaj do projektu</button>
+      <button class="btn" onclick="closeModal('modal-libadd')">Anuluj</button>
+    </div>`;
+  m.classList.remove('hidden');
+}
+
+function confirmLibAdd(){
+  const tab=document.getElementById('libadd-tab')?.value||'materialy';
+  const name=document.getElementById('libadd-name')?.value||'Pozycja';
+  const unit=document.getElementById('libadd-unit')?.value||'szt.';
+  const qty=parseFloat(document.getElementById('libadd-qty')?.value)||1;
+  const price=parseFloat(document.getElementById('libadd-price')?.value)||0;
+  customItems[tab].push({id:Date.now(),name,qty,unit,price,enabled:true});
+  renderCustom(tab);
+  closeModal('modal-libadd');
+  calc();
+  try{if(typeof showToast==='function')showToast('✅ Dodano: '+name);}catch(e){}
+}
+
+// otwiera bibliotekę z kontekstem zakładki docelowej
+function openLibraryPicker(tab){
+  libPickerTarget=tab;
+  swTab('biblioteka');
+  setLibMode(tab==='dodatki'?'rob':'mat');
+  try{if(typeof showToast==='function')showToast('Wybierz pozycję — trafi do: '+tab);}catch(e){}
+}
+
+
+function swTab(name){
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tb').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+name)?.classList.add('active');
+  document.querySelectorAll('.tb').forEach(b=>{if(b.getAttribute('onclick')?.includes("'"+name+"'"))b.classList.add('active');});
+  window.scrollTo(0,0);
+}
+
+// ════════════ INIT (PWA: handled by async IndexedDB loader below) ════════════
+document.addEventListener('DOMContentLoaded',()=>{
+  buildPricesGrid();
+  renderSources();
+  const dtEl=document.getElementById('wycena-data');
+  if(dtEl)dtEl.value=new Date().toISOString().split('T')[0];
+  // Full init handled by the PWA async loader in the footer script block
+});
+</script>
+
+<!-- ═══════════════════════════════════════
+     PWA: Service Worker + IndexedDB + Install
+═══════════════════════════════════════ -->
+<div id="install-banner">
+  <img src="icons/icon-96.png" alt="ElewacjaPro">
+  <div class="ib-text">
+    <div class="ib-title">Zainstaluj ElewacjaPro</div>
+    <div class="ib-sub">Działaj offline · Ikonka na ekranie głównym</div>
+  </div>
+  <button id="ib-install">Zainstaluj</button>
+  <button id="ib-dismiss">✕</button>
+</div>
+
+<div id="update-banner">
+  🔄 Dostępna aktualizacja aplikacji
+  <button onclick="updateApp()" style="background:rgba(0,0,0,.2);border:none;border-radius:6px;padding:4px 12px;font-size:.78rem;font-weight:700;cursor:pointer;color:#0b0d14">Odśwież</button>
+</div>
+
+<div id="offline-chip">📵 OFFLINE</div>
+<div id="ptr-indicator">↓ Zwolnij aby odświeżyć</div>
+<div id="validation-banner"></div>
+
+<!-- BOTTOM NAV (mobile) -->
+<nav id="bottom-nav">
+  <button class="bn-item active" onclick="swTab('ustawienia');bnActive(this)" data-tab="ustawienia">
+    <span class="bn-icon">⚙</span>Dane
+  </button>
+  <button class="bn-item" onclick="swTab('warianty');bnActive(this)" data-tab="warianty">
+    <span class="bn-icon">📦</span>EPS
+  </button>
+  <button class="bn-item" onclick="swTab('materialy');bnActive(this)" data-tab="materialy">
+    <span class="bn-icon">🧱</span>Mat.
+  </button>
+  <button class="bn-item" onclick="swTab('ceny');bnActive(this)" data-tab="ceny">
+    <span class="bn-icon">💰</span>Ceny
+  </button>
+  <button class="bn-item" onclick="swTab('wycena');bnActive(this)" data-tab="wycena">
+    <span class="bn-icon">📄</span>Wycena
+  </button>
+  <button class="bn-item" onclick="showMoreTabs()" id="bn-more">
+    <span class="bn-icon">⋯</span>Więcej
+  </button>
+</nav>
+
+<!-- MORE TABS SHEET -->
+<div id="more-sheet" style="position:fixed;bottom:0;left:0;right:0;z-index:400;background:var(--sur);border-top:1px solid var(--brd);border-radius:20px 20px 0 0;padding:20px 16px calc(20px + var(--safe-bot));transform:translateY(100%);transition:transform .3s;max-height:60vh;overflow-y:auto;">
+  <div class="swipe-hint"></div>
+  <div style="font-family:var(--font-head);font-size:1rem;font-weight:700;color:var(--mut);margin-bottom:14px;margin-top:8px;text-align:center;letter-spacing:.06em;text-transform:uppercase">Więcej zakładek</div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+    <button class="btn" style="justify-content:flex-start;gap:8px;min-height:50px" onclick="swTab('parapety');hideMore()"><span style="font-size:1.1rem">🪟</span>Parapety</button>
+    <button class="btn" style="justify-content:flex-start;gap:8px;min-height:50px" onclick="swTab('dodatki');hideMore()"><span style="font-size:1.1rem">🔧</span>Prace dod.</button>
+    <button class="btn" style="justify-content:flex-start;gap:8px;min-height:50px" onclick="swTab('lacze');hideMore()"><span style="font-size:1.1rem">🔩</span>Łączniki</button>
+    <button class="btn" style="justify-content:flex-start;gap:8px;min-height:50px" onclick="swTab('porownanie');hideMore()"><span style="font-size:1.1rem">📊</span>Porównanie</button>
+    <button class="btn" style="justify-content:flex-start;gap:8px;min-height:50px" onclick="swTab('rusztowanie');hideMore()"><span style="font-size:1.1rem">🏗</span>Rusztowanie</button>
+    <button class="btn pri" style="justify-content:flex-start;gap:8px;min-height:50px" onclick="newProjectModal();hideMore()"><span style="font-size:1.1rem">💾</span>Projekty</button>
+  </div>
+  <div style="margin-top:12px;display:flex;gap:8px">
+    <button class="btn" style="flex:1;min-height:46px;justify-content:center;gap:6px" onclick="exportPDF('full');hideMore()">📄 PDF wycena</button>
+    <button class="btn" style="flex:1;min-height:46px;justify-content:center;gap:6px" onclick="exportPDF('materialy');hideMore()">📦 PDF materiały</button>
+  </div>
+  <div style="margin-top:8px;display:flex;gap:8px">
+    <button class="btn" style="flex:1;min-height:46px;justify-content:center;gap:6px" onclick="exportProjectJSON()">💾 Eksport JSON</button>
+    <button class="btn" style="flex:1;min-height:46px;justify-content:center;gap:6px" onclick="document.getElementById('import-json-input').click()">📂 Import JSON</button>
+  </div>
+  <input type="file" id="import-json-input" accept=".json" style="display:none" onchange="importProjectJSON(event)">
+  <button class="btn" style="width:100%;margin-top:8px;min-height:44px;justify-content:center;font-size:.75rem;color:var(--mut)" onclick="hideMore()">Zamknij ✕</button>
+</div>
+<div id="more-overlay" style="display:none;position:fixed;inset:0;z-index:390;background:rgba(0,0,0,.5)" onclick="hideMore()"></div>
+
+<script>
+// ═══════════════════════════════════════
+// SERVICE WORKER REGISTRATION
+// ═══════════════════════════════════════
+let swReg = null;
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', async () => {
+    try {
+      swReg = await navigator.serviceWorker.register('./sw.js', {scope: './'});
+      console.log('SW registered:', swReg.scope);
+      swReg.addEventListener('updatefound', () => {
+        const nw = swReg.installing;
+        nw.addEventListener('statechange', () => {
+          if (nw.state === 'installed' && navigator.serviceWorker.controller) {
+            document.getElementById('update-banner').classList.add('show');
+          }
+        });
+      });
+    } catch(e) { console.warn('SW failed:', e); }
+  });
+}
+function updateApp() {
+  if (swReg?.waiting) swReg.waiting.postMessage('skipWaiting');
+  window.location.reload();
+}
+
+// ═══════════════════════════════════════
+// INDEXEDDB — replaces localStorage
+// ═══════════════════════════════════════
+const DB_NAME = 'elewacjapro', DB_VER = 1;
+let db = null;
+
+function openDB() {
+  return new Promise((res, rej) => {
+    const req = indexedDB.open(DB_NAME, DB_VER);
+    req.onupgradeneeded = e => {
+      const d = e.target.result;
+      if (!d.objectStoreNames.contains('projects'))
+        d.createObjectStore('projects', {keyPath: 'id'});
+      if (!d.objectStoreNames.contains('settings'))
+        d.createObjectStore('settings', {keyPath: 'key'});
+    };
+    req.onsuccess = e => { db = e.target.result; res(db); };
+    req.onerror = () => rej(req.error);
+  });
+}
+
+async function idbSaveProjects(data) {
+  if (!db) return;
+  const tx = db.transaction('projects', 'readwrite');
+  const store = tx.objectStore('projects');
+  // Clear and rewrite
+  await new Promise(r => { const req = store.clear(); req.onsuccess = r; });
+  for (const [id, proj] of Object.entries(data)) {
+    store.put({id, ...proj});
+  }
+  // Also save to localStorage as backup
+  try { localStorage.setItem('elewacjapro_v4', JSON.stringify(data)); } catch(e){}
+}
+
+async function idbLoadProjects() {
+  if (!db) {
+    // Fallback to localStorage
+    try { return JSON.parse(localStorage.getItem('elewacjapro_v4') || '{}'); } catch(e){ return {}; }
+  }
+  return new Promise(res => {
+    const tx = db.transaction('projects', 'readonly');
+    const store = tx.objectStore('projects');
+    const req = store.getAll();
+    req.onsuccess = () => {
+      const data = {};
+      req.result.forEach(p => { const {id, ...rest} = p; data[id] = rest; });
+      if (!Object.keys(data).length) {
+        // Try localStorage fallback
+        try { const ls = JSON.parse(localStorage.getItem('elewacjapro_v4') || '{}');
+          Object.assign(data, ls); } catch(e) {}
+      }
+      res(data);
+    };
+    req.onerror = () => res({});
+  });
+}
+
+// Patch saveProjects to use IndexedDB
+const _origSaveProjects = typeof saveProjects !== 'undefined' ? saveProjects : null;
+function saveProjects() {
+  idbSaveProjects(projects);
+  try { localStorage.setItem('elewacjapro_v4', JSON.stringify(projects)); } catch(e){}
+}
+
+// ═══════════════════════════════════════
+// INSTALL PROMPT (A2HS)
+// ═══════════════════════════════════════
+let deferredPrompt = null;
+const banner = document.getElementById('install-banner');
+
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  // Show after 3s if not dismissed before
+  const dismissed = localStorage.getItem('pwa-dismissed');
+  if (!dismissed) setTimeout(() => banner.classList.add('show'), 3000);
+});
+
+document.getElementById('ib-install').addEventListener('click', async () => {
+  if (!deferredPrompt) return;
+  banner.classList.remove('show');
+  deferredPrompt.prompt();
+  const {outcome} = await deferredPrompt.userChoice;
+  deferredPrompt = null;
+  if (outcome === 'accepted') showToast('✅ ElewacjaPro zainstalowano!');
+});
+
+document.getElementById('ib-dismiss').addEventListener('click', () => {
+  banner.classList.remove('show');
+  localStorage.setItem('pwa-dismissed', '1');
+});
+
+window.addEventListener('appinstalled', () => {
+  banner.classList.remove('show');
+  showToast('✅ Aplikacja zainstalowana');
+});
+
+// ═══════════════════════════════════════
+// OFFLINE / ONLINE DETECTION
+// ═══════════════════════════════════════
+function updateOnlineStatus() {
+  document.body.classList.toggle('offline', !navigator.onLine);
+}
+window.addEventListener('online', () => { updateOnlineStatus(); showToast('🌐 Połączono z internetem'); });
+window.addEventListener('offline', () => { updateOnlineStatus(); showToast('📵 Tryb offline — dane zapisane lokalnie'); });
+updateOnlineStatus();
+
+// ═══════════════════════════════════════
+// TOAST NOTIFICATIONS
+// ═══════════════════════════════════════
+function showToast(msg, dur=3000) {
+  let el = document.getElementById('pwa-toast');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'pwa-toast';
+    el.style.cssText = 'position:fixed;bottom:calc(80px + var(--safe-bot));left:50%;transform:translateX(-50%) translateY(20px);background:var(--card2);color:var(--txt);border:1px solid var(--brd);border-radius:25px;padding:10px 20px;font-size:.8rem;font-weight:600;z-index:600;opacity:0;transition:all .3s;pointer-events:none;white-space:nowrap;box-shadow:0 4px 20px rgba(0,0,0,.4);max-width:90vw;text-align:center;';
+    document.body.appendChild(el);
+  }
+  el.textContent = msg;
+  el.style.opacity = '1';
+  el.style.transform = 'translateX(-50%) translateY(0)';
+  clearTimeout(el._t);
+  el._t = setTimeout(() => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateX(-50%) translateY(10px)';
+  }, dur);
+}
+
+// ═══════════════════════════════════════
+// BOTTOM NAV
+// ═══════════════════════════════════════
+const bnTabs = ['ustawienia','warianty','materialy','ceny','wycena'];
+function bnActive(btn) {
+  document.querySelectorAll('.bn-item').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+function showMoreTabs() {
+  document.getElementById('more-sheet').style.transform = 'translateY(0)';
+  document.getElementById('more-overlay').style.display = 'block';
+}
+function hideMore() {
+  document.getElementById('more-sheet').style.transform = 'translateY(100%)';
+  document.getElementById('more-overlay').style.display = 'none';
+}
+// Sync bottom nav with tab changes
+const _origSwTab = swTab;
+window.swTab = function(name) {
+  _origSwTab(name);
+  const bnBtn = document.querySelector(`#bottom-nav .bn-item[data-tab="${name}"]`);
+  document.querySelectorAll('.bn-item').forEach(b => b.classList.remove('active'));
+  if (bnBtn) bnBtn.classList.add('active');
+  hideMore();
+  window.scrollTo(0,0);
+};
+
+// ═══════════════════════════════════════
+// JSON EXPORT / IMPORT
+// ═══════════════════════════════════════
+function exportProjectJSON() {
+  const id = currentProject;
+  const proj = projects[id];
+  if (!proj) { showToast('Brak projektu do eksportu'); return; }
+  const data = {version:'1.0',app:'ElewacjaPro',exported:new Date().toISOString(),...proj};
+  const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = (proj.name||'projekt').replace(/\s+/g,'_') + '_elewacja.json';
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('📦 Projekt wyeksportowany');
+}
+
+function importProjectJSON(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const data = JSON.parse(e.target.result);
+      if (!data.name) { showToast('❌ Nieprawidłowy plik projektu'); return; }
+      const id = 'proj_' + Date.now();
+      const {version, app, exported, ...projData} = data;
+      projects[id] = {name: projData.name || 'Import ' + new Date().toLocaleDateString('pl'), data: projData.data || projData};
+      saveProjects();
+      refreshProjectSelect();
+      loadProject(id);
+      showToast('✅ Projekt wczytany: ' + projects[id].name);
+    } catch(err) {
+      showToast('❌ Błąd wczytywania pliku JSON');
+    }
+  };
+  reader.readAsText(file, 'UTF-8');
+  event.target.value = '';
+}
+
+// ═══════════════════════════════════════
+// VIBRATION FEEDBACK
+// ═══════════════════════════════════════
+function haptic(pattern=[10]) {
+  if (navigator.vibrate) navigator.vibrate(pattern);
+}
+
+// Patch calc to show save indicator
+const _origCalc = calc;
+window.calc = function() {
+  _origCalc();
+  // Show subtle autosave indicator
+  const chip = document.getElementById('chip-total');
+  if (chip) {
+    chip.style.borderColor = 'var(--grn)';
+    setTimeout(() => { chip.style.borderColor = 'var(--acc)'; }, 400);
+  }
+};
+
+// ═══════════════════════════════════════
+// STARTUP: Load from IndexedDB
+// ═══════════════════════════════════════
+(async () => {
+  await openDB();
+  const saved = await idbLoadProjects();
+  if (Object.keys(saved).length) {
+    Object.assign(projects, saved);
+  }
+  if (!Object.keys(projects).length) {
+    const id = 'proj_default';
+    projects[id] = {name:'Projekt domyślny', data:null};
+    saveProjects();
+  }
+  currentProject = Object.keys(projects)[0];
+  refreshProjectSelect();
+  const st = projects[currentProject]?.data;
+  if (st) applyState(st);
+  else { updateWallU(); recAnchors(); }
+  renderFoam();
+  calcAnchor();
+  renderFallback();
+  calc();
+  renderParapets();
+  CUSTOM_TABS.forEach(t => renderCustom(t));
+  buildExtras();
+
+  // Biblioteka
+  loadFavorites();
+  if(typeof renderLibCatFilter==='function'){renderLibCatFilter();renderLibrary();}
+  if(typeof updKolekOptions==='function')updKolekOptions();
+  updatePriceDate();
+
+  // Handle URL params (shortcuts)
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('action') === 'new') newProjectModal();
+  if (params.get('tab')) swTab(params.get('tab'));
+
+  showToast('ElewacjaPro gotowy' + (navigator.onLine ? ' 🌐' : ' 📵 offline'));
+})();
+
+// ═══════════════════════════════════════
+// SWIPE GESTURES (left/right between tabs)
+// ═══════════════════════════════════════
+const TABS_ORDER = ['ustawienia','warianty','materialy','biblioteka','parapety','dodatki','lacze','ceny','porownanie','wycena','rusztowanie'];
+let touchStartX = 0, touchStartY = 0;
+document.addEventListener('touchstart', e => {
+  touchStartX = e.touches[0].clientX;
+  touchStartY = e.touches[0].clientY;
+}, {passive:true});
+document.addEventListener('touchend', e => {
+  if (!e.changedTouches[0]) return;
+  const dx = e.changedTouches[0].clientX - touchStartX;
+  const dy = e.changedTouches[0].clientY - touchStartY;
+  if (Math.abs(dx) < 60 || Math.abs(dy) > Math.abs(dx) * 0.8) return;
+  // Only swipe in main content area
+  const target = e.target;
+  if (target.closest('input,select,textarea,.wr,.we-row')) return;
+  const active = document.querySelector('.tab-panel.active');
+  if (!active) return;
+  const cur = active.id.replace('tab-','');
+  const idx = TABS_ORDER.indexOf(cur);
+  if (idx < 0) return;
+  if (dx < -60 && idx < TABS_ORDER.length-1) { swTab(TABS_ORDER[idx+1]); haptic([5]); }
+  if (dx > 60  && idx > 0)                   { swTab(TABS_ORDER[idx-1]); haptic([5]); }
+}, {passive:true});
+</script>
+
+</body>
+</html>
